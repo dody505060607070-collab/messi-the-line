@@ -1,0 +1,6 @@
+// the 32 panels of the ball, worked out once on the CPU: R = distance to the seam, G = pentagon or not.
+// a 32-step loop in the pixel shader looked the same but took Direct3D seconds to compile
+export function panels(W=1024,H=512){const p=(1+Math.sqrt(5))/2,v=[];for(const a of[-1,1])for(const b of[-p,p])v.push([0,a,b],[a,b,0],[b,0,a]);const nz=q=>{const l=Math.hypot(...q);return q.map(x=>x/l)},dt=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],V=v.map(nz),C=V.map(q=>[...q,.9393]);
+  for(let i=0;i<12;i++)for(let j=i+1;j<12;j++)for(let k=j+1;k<12;k++)if(dt(V[i],V[j])>.4&&dt(V[j],V[k])>.4&&dt(V[i],V[k])>.4)C.push([...nz([0,1,2].map(q=>V[i][q]+V[j][q]+V[k][q])),.9149]);
+  const d=new Uint8Array(W*H*4);for(let y=0;y<H;y++){const t=(y+.5)/H*Math.PI,s=Math.sin(t),c=Math.cos(t);for(let x=0;x<W;x++){const f=((x+.5)/W-.5)*2*Math.PI,X=s*Math.cos(f),Z=s*Math.sin(f);let a=9,b=9,id=0;for(let i=0;i<32;i++){const q=C[i],g=X*q[0]+c*q[1]+Z*q[2];if(g<.3)continue;const h=q[3]/g;if(h<a){b=a;a=h;id=i}else if(h<b)b=h}const o=(y*W+x)*4;d[o]=Math.min(255,(b-a)/.08*255);d[o+1]=id<12?255:0;d[o+3]=255}}return{d,W,H}}
+export const PANEL_UV=`vec2 puv(vec3 o){return vec2(atan(o.z,o.x)/6.2831853+.5,acos(clamp(o.y,-1.,1.))/3.1415927);}`;

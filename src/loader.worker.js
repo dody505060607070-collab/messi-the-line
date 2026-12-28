@@ -1,10 +1,10 @@
+import {panels,PANEL_UV} from './panels.js';
 // the opening shot, alone in a worker so it never stutters while the rest unpacks
 let gl,cv,P,U={},tx,tc,tg,p=0,shown=-1,t0,run=1,W=2,H=2,done=0,name='Messi',ptr=[0,0],sm=[0,0],dist=0,sp=0,last=0,end=0,fontOk=0;
 const VS=`#version 300 es
 in vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`;
-const phi=(1+Math.sqrt(5))/2,ic=[];for(const a of[-1,1])for(const b of[-phi,phi])ic.push([0,a,b],[a,b,0],[b,0,a]);const nz=v=>{const l=Math.hypot(...v);return v.map(x=>x/l)},dt=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],vv=ic.map(nz),cen=vv.map(v=>[...v,.9393]);for(let i=0;i<12;i++)for(let j=i+1;j<12;j++)for(let k=j+1;k<12;k++)if(dt(vv[i],vv[j])>.4&&dt(vv[j],vv[k])>.4&&dt(vv[i],vv[k])>.4)cen.push([...nz([0,1,2].map(q=>vv[i][q]+vv[j][q]+vv[k][q])),.9149]);
 const FS=`#version 300 es
-precision highp float;out vec4 o;uniform vec2 r,m;uniform float t,d,e,k;uniform sampler2D n;uniform vec4 c[32];
+precision highp float;out vec4 o;uniform vec2 r,m;uniform float t,d,e,k;uniform sampler2D n,c;${PANEL_UV}
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float v(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float F(vec2 p){return v(p)*.5+v(p*2.03+7.)*.3+v(p*4.1+3.)*.2;}
@@ -29,7 +29,7 @@ void main(){vec2 u=(gl_FragCoord.xy-.5*r)/r.y;float nar=clamp(r.y/r.x-.9,0.,1.);
   vec3 l2=p-bc;float b2=dot(l2,L),c2=dot(l2,l2)-R*R;float sh=smoothstep(-.010,.016,c2-b2*b2);sh=b2<0.?sh:1.;float ao=1.-.75*exp(-dot(p.xz,p.xz)*70.);gr*=mix(.24,1.,sh)*ao;
   float sp=exp(-dot(p.xz*vec2(.55,.32),p.xz*vec2(.55,.32))*.9);gr*=.30+1.5*sp;col=mix(gr,sky,smoothstep(mix(1.6,4.6,e),mix(8.,17.,e),z));}
  {vec3 oc=ro-bc;float b=dot(oc,rd),q2=dot(oc,oc)-R*R,D=b*b-q2;float aa=smoothstep(0.,.0012,D);if(D>0.){float z=-b-sqrt(D);vec3 N=normalize(oc+rd*z);float an=d/R;vec3 O=vec3(N.x,cos(an)*N.y+sin(an)*N.z,-sin(an)*N.y+cos(an)*N.z);O=vec3(.8*O.x+.6*O.y,-.6*O.x+.8*O.y,O.z);
-  float m1=9.,m2=9.;int id=0;for(int i=0;i<32;i++){float g=dot(O,c[i].xyz);if(g<.3)continue;float f=c[i].w/g;if(f<m1){m2=m1;m1=f;id=i;}else if(f<m2)m2=f;}float se=smoothstep(.0,.018,m2-m1);vec3 pc=(id<12?vec3(.30,.56,.80):vec3(.90,.92,.94))*(.9+.14*v(O.xy*60.+O.z*40.));pc=mix(vec3(.05,.07,.11),pc,se);
+  vec2 pt=textureLod(c,puv(O),0.).rg;float se=smoothstep(.0,.018,pt.r*.08);vec3 pc=mix(vec3(.90,.92,.94),vec3(.30,.56,.80),step(.5,pt.g))*(.9+.14*v(O.xy*60.+O.z*40.));pc=mix(vec3(.05,.07,.11),pc,se);
   float df=max(dot(N,L),0.),rm=pow(1.-max(dot(N,-rd),0.),3.),sk=.5+.5*N.y;vec3 hv=normalize(L-rd);vec3 bcx=pc*(df*1.5+sk*vec3(.10,.15,.22)+(1.-sk)*vec3(.03,.07,.03))+rm*vec3(.4,.6,.85)*.8+pow(max(dot(N,hv),0.),70.)*.8;col=mix(col,bcx,aa);}}
  col*=1.-dot(u,u)*.62;col=col*1.3/(1.+col*.45);col=mix(vec3(dot(col,vec3(.33))),col,1.12);col=col*col*(3.-2.*min(col,1.))*.35+col*.65;col=pow(col,vec3(1./2.2));col+=(h(gl_FragCoord.xy+fract(t)*91.)-.5)*.045;o=vec4(col,1.);}`;
 function paint(s){tg.fillStyle='#000';tg.fillRect(0,0,1024,512);tg.fillStyle='#fff';tg.textAlign='center';tg.textBaseline='middle';tg.font=`900 420px Anybody, "Arial Black", sans-serif`;try{tg.fontStretch='ultra-expanded'}catch{}const m=tg.measureText(s).width,k=Math.min(done?9:1.25,980/m);tg.save();tg.translate(512,280);tg.scale(k,done?1.05:1.1);tg.fillText(s,0,0);tg.restore();gl.bindTexture(gl.TEXTURE_2D,tx);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,tc)}
@@ -39,7 +39,7 @@ function frame(){if(!run)return;const now=performance.now(),D=Math.min(.05,(now-
 export function handle(e){const d=e.data;
   if(d.canvas){cv=d.canvas;W=cv.width=d.w;H=cv.height=d.h;name=d.name;gl=cv.getContext('webgl2',{antialias:false,alpha:false});if(!gl)return;
     const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(x));return x};P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,VS));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(P);gl.useProgram(P);
-    const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const a=gl.getAttribLocation(P,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);for(const n of['r','m','t','d','e','k','n'])U[n]=gl.getUniformLocation(P,n);gl.uniform4fv(gl.getUniformLocation(P,'c'),new Float32Array(cen.flat()));
+    const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const a=gl.getAttribLocation(P,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);for(const n of['r','m','t','d','e','k','n'])U[n]=gl.getUniformLocation(P,n);{const m=panels(512,256),q=gl.createTexture();gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,q);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,m.W,m.H,0,gl.RGBA,gl.UNSIGNED_BYTE,m.d);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.uniform1i(gl.getUniformLocation(P,'c'),1);gl.uniform1i(gl.getUniformLocation(P,'n'),0);gl.activeTexture(gl.TEXTURE0)}
     tc=typeof OffscreenCanvas!=='undefined'?new OffscreenCanvas(1024,512):Object.assign(document.createElement('canvas'),{width:1024,height:512});tg=tc.getContext('2d');tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
     if(typeof document==='undefined'&&self.FontFace)new FontFace('Anybody',`url(${d.font})`,{weight:'100 900',stretch:'50% 150%'}).load().then(f=>{self.fonts.add(f);shown=-1}).catch(()=>{});
     t0=last=performance.now();frame();postMessage?.call&&typeof document==='undefined'&&postMessage({ready:1})}

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import {NOISE,textTex,C} from './core.js';
+import {panels,PANEL_UV} from './panels.js';
 const U=v=>({value:v}),col=c=>new THREE.Color(c);
 export const gltf=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const load=n=>gltf.loadAsync(`m/${n}.glb`);
@@ -32,7 +33,7 @@ export class Man{
         .replace('#include <begin_vertex>','vec3 transformed=position;vD=dat;vR=uv;vP=(modelMatrix*vec4(position,1.)).xyz;for(int i=0;i<3;i++){float d=distance(vP,uRip[i].xyz)-uRip[i].w;transformed+=normal*.012*exp(-d*d*260.)*smoothstep(1.9,.3,uRip[i].w);}');
       s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
         varying vec4 vD;varying vec2 vR;varying vec3 vP;uniform vec3 uA,uB,uS,uK,uN,uA2,uB2,uS2,uK2,uN2,uSkin,uHair;uniform float uW,uW2,uKnit,uFill,uT,uStone,uGl;uniform sampler2D uTen;uniform vec4 uBr[${NB}];uniform float uAge[${NB}];uniform vec4 uRip[3];${NOISE}
-        float field(vec3 p){float f=0.;for(int i=0;i<${NB};i++){if(uBr[i].w<.01)continue;vec3 d=p-uBr[i].xyz;float a=uAge[i];float k=.55+.9*n2(vec2(p.x*34.+float(i)*.7,p.z*20.));if(d.y<0.)d.y/=1.+a*2.1*k;else d.y*=1.+a*.8;f+=uBr[i].w*exp(-dot(d,d)*(74.+a*46.));}return f;}
+        float field(vec3 p){float f=0.;float na=n2(vec2(p.x*34.,p.z*20.)),nb=n2(vec2(p.x*34.+9.,p.z*20.+4.));for(int i=0;i<${NB};i++){vec3 d=p-uBr[i].xyz;float a=uAge[i];float k=.55+.9*mix(na,nb,fract(float(i)*.37));if(d.y<0.)d.y/=1.+a*2.1*k;else d.y*=1.+a*.8;f+=uBr[i].w*exp(-dot(d,d)*(74.+a*46.));}return f;}
         vec3 shirt(vec3 a,vec3 b,float w,vec3 num,vec2 r,float z){float back=step(abs(r.x),4.);vec3 c=a;if(w>0.){float x=r.x>8.&&r.x<14.?r.x-10.:(r.x>15.?(r.x-20.)*1.4:r.x);float s=abs(fract(x/(2.*w)+.25)-.5)*2.;float e=fwidth(x)/w*1.2;c=mix(a,b,smoothstep(.5-e,.5+e,s));}
           if(back>.5){vec2 q=vec2(.5-r.x/.25*.92,(z-1.02)/.255);if(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.)c=mix(c,num,smoothstep(.4,.6,texture2D(uTen,q).r));}
           return c;}
@@ -69,20 +70,16 @@ export class Man{
   tick(dt,t,cool=.3){this.u.uT.value=t;for(let i=0;i<NB;i++){if(this.br[i].w>0){this.age[i]+=dt;this.br[i].w=Math.max(0,this.br[i].w-dt*cool*(.35+this.age[i]*.35))}}for(const r of this.rip)if(r.w<3)r.w+=dt*1.45}
 }
 
-const PHI=(1+Math.sqrt(5))/2,ico=[];for(const a of[-1,1])for(const b of[-PHI,PHI]){ico.push([0,a,b],[a,b,0],[b,0,a])}
-const V=ico.map(v=>new THREE.Vector3(...v).normalize()),FC=[];
-for(let i=0;i<12;i++)for(let j=i+1;j<12;j++)for(let k=j+1;k<12;k++)if(V[i].dot(V[j])>.4&&V[j].dot(V[k])>.4&&V[i].dot(V[k])>.4)FC.push(V[i].clone().add(V[j]).add(V[k]).normalize());
-const CEN=[...V.map(v=>new THREE.Vector4(v.x,v.y,v.z,.9393)),...FC.map(v=>new THREE.Vector4(v.x,v.y,v.z,.9149))];
+let pm;const panelTex=()=>{if(pm)return pm;const m=panels();pm=new THREE.DataTexture(m.d,m.W,m.H);pm.minFilter=pm.magFilter=THREE.LinearFilter;pm.wrapS=THREE.RepeatWrapping;pm.needsUpdate=true;return pm};
 // 32 stitched panels drawn from the real solid, no texture file
-export function ballMat(o={}){const u={cen:U(CEN),pa:U(col(o.a||'#f3f5f7')),pb:U(col(o.b||C.sky)),gold:U(o.gold||0),dirt:U(o.dirt||0)};
+export function ballMat(o={}){const u={cen:U(panelTex()),pa:U(col(o.a||'#f3f5f7')),pb:U(col(o.b||C.sky)),gold:U(o.gold||0),dirt:U(o.dirt||0)};
   const m=new THREE.MeshPhysicalMaterial({roughness:.42,clearcoat:o.gold?0:.35,clearcoatRoughness:.35,envMapIntensity:o.env??1});m.userData.u=u;
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vO;').replace('#include <begin_vertex>','#include <begin_vertex>\nvO=normalize(position);');
-    s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>\nvarying vec3 vO;uniform vec4 cen[32];uniform vec3 pa,pb;uniform float gold,dirt;${NOISE}`)
-    .replace('#include <color_fragment>',`vec3 o=normalize(vO);float m1=9.,m2=9.;int id=0;for(int i=0;i<32;i++){float d=dot(o,cen[i].xyz);if(d<.3)continue;float q=cen[i].w/d;if(q<m1){m2=m1;m1=q;id=i;}else if(q<m2)m2=q;}
-      float seam=m2-m1;float sm=smoothstep(.0,.016,seam);float st=smoothstep(.3,.7,sin(seam*0.+dot(o,vec3(170.,190.,150.)))*.5+.5)*(1.-smoothstep(.016,.03,seam))*smoothstep(.008,.016,seam);
-      vec3 pc=id<12?pb:pa;float gr=n3(o*90.);pc*=.94+.1*gr;pc=mix(pc,pc*vec3(.62,.5,.38),dirt*smoothstep(.35,.75,fbm3(o*3.5)));
-      vec3 gc=vec3(1.,.66,.2)*(id<12?.78:1.);diffuseColor.rgb=mix(mix(vec3(.12,.15,.2),pc,sm),gc*mix(.45,1.,sm),gold);`)
-    .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.42+gr*.12,id<12?.32:.16,gold);').replace('#include <metalnessmap_fragment>','float metalnessFactor=gold;')
+    s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>\nvarying vec3 vO;uniform sampler2D cen;${PANEL_UV}uniform vec3 pa,pb;uniform float gold,dirt;${NOISE}`)
+    .replace('#include <color_fragment>',`vec3 o=normalize(vO);vec2 pt=textureLod(cen,puv(o),0.).rg;float seam=pt.r*.08;float pen=step(.5,pt.g);float sm=smoothstep(.0,.016,seam);float st=smoothstep(.3,.7,sin(seam*0.+dot(o,vec3(170.,190.,150.)))*.5+.5)*(1.-smoothstep(.016,.03,seam))*smoothstep(.008,.016,seam);
+      vec3 pc=mix(pa,pb,pen);float gr=n3(o*90.);pc*=.94+.1*gr;pc=mix(pc,pc*vec3(.62,.5,.38),dirt*smoothstep(.35,.75,fbm3(o*3.5)));
+      vec3 gc=vec3(1.,.66,.2)*mix(1.,.78,pen);diffuseColor.rgb=mix(mix(vec3(.12,.15,.2),pc,sm),gc*mix(.45,1.,sm),gold);`)
+    .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.42+gr*.12,mix(.16,.32,pen),gold);').replace('#include <metalnessmap_fragment>','float metalnessFactor=gold;')
     .replace('#include <normal_fragment_maps>',`{float hh=sm*.0022+gr*.00012+st*.0006;vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);vec3 r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 g=sign(dt)*(dFdx(hh)*r1+dFdy(hh)*r2);normal=normalize(abs(dt)*normal-g);}`)};
   return m}
 export const BR=.11;
