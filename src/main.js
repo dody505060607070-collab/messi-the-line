@@ -124,7 +124,9 @@ async function all(){for(const s of secs)if(!s.ok){await new Promise(r=>setTimeo
   step(.06);await Promise.all([document.fonts.load('900 40px Anybody'),document.fonts.load('500 20px Archivo')]).catch(()=>{});step(.2);layout();
   const sp=[.35,.6,.8];let k=0;const iv=setInterval(()=>step(Math.min(.5,prog+.012)),120);R.setSize(innerWidth,innerHeight,false);size();await make(secs[0]);clearInterval(iv);step(.55);
   // cards are busiest while scenes are being prepared, so the title waits for them, but never for more than seven seconds
-  {const n=setInterval(()=>step(.55+.44*secs.filter(s=>s.ok).length/secs.length),150);await Promise.race([rest(),new Promise(r=>setTimeout(r,7000))]);clearInterval(n)}step(1);
+  {const n=setInterval(()=>step(.55+.44*secs.filter(s=>s.ok).length/secs.length),150);await Promise.race([rest(),new Promise(r=>setTimeout(r,7000))]);clearInterval(n)}
+  // two full pictures drawn behind the title, one of them a seam, so the first click costs nothing
+  size();for(const[x,y]of[[secs[0],null],[secs[0],secs[1]]]){if(!x.ok||y&&!y.ok)continue;for(const q of[x,y])if(q){fitCam(q.sc,innerWidth/innerHeight);const sa=X.snd;X.snd=mute;q.sc.update(.02,.016,1,{...io,cam:q.sc.camera});X.snd=sa}post.render(x.sc,y?.sc||null,y?.5:2,1,vel,0);await idle()}step(1);
   const at=store.get('at');if(at&&at!=='hero'&&NAMES[at]&&at!=='end'){const b=$('#go3');b.hidden=false;b.onclick=()=>begin(store.get('snd')==='1',at);const f=()=>b.textContent=t('resume',{x:NAMES[at][li]});f();redraw.push(f)}
   if(Q.has('s')){shownP=.99;const g=()=>{if(!root.classList.contains('ready'))return setTimeout(g,50);begin(false,null);const s=secs.find(q=>q.id===Q.get('s'));make(s).then(()=>{lenis?.scrollTo(s.top+s.run*(+Q.get('p')||0)+(+Q.get('d')||0)*innerHeight,{immediate:true,force:true})})};g()}
   requestAnimationFrame(tick)})();
