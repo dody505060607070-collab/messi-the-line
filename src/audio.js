@@ -1,0 +1,29 @@
+// place, feet, ball, crowd, music. nothing plays before the visitor asks for it
+import {clamp} from './core.js';
+const SC={hero:['a_night',.55,'m_line',.55],rosario:['a_rosario',.7,'m_rosario',.8],wall:['a_rosario',.5,'m_rosario',.55],napkin:['a_cafe',.7,'m_rosario',.35],barca:['a_crowd',.35,'m_barca',.8],dribble:['a_night',.8,'m_barca',.35],losses:['a_rain',.8,null,0],lusail:['a_crowd',.75,'m_lusail',.9],cities:['a_rain',.0,'m_barca',.5],hall:['a_hall',.8,'m_line',.6],numbers:['a_hall',.3,'m_barca',.45],last:['a_night',.6,'m_last',.9],end:['a_night',.3,'m_last',.6]};
+export class Snd{
+  constructor(){this.on=false;this.tr={};this.buf={};this.a={fill:0,slow:0,lift:0,dull:0};this.q=[];this.cur=null}
+  async start(){if(this.on)return;this.on=true;
+    if(!this.c){const c=this.c=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});this.out=c.createGain();this.out.gain.value=0;const lim=c.createDynamicsCompressor();lim.threshold.value=-9;lim.ratio.value=8;this.out.connect(lim).connect(c.destination);
+      this.lp=c.createBiquadFilter();this.lp.type='lowpass';this.lp.frequency.value=19000;this.mus=c.createGain();this.amb=c.createGain();this.sfx=c.createGain();this.vo=c.createGain();
+      const d=c.createDelay(1);d.delayTime.value=.33;const fb=c.createGain();fb.gain.value=.42;this.echo=c.createGain();this.echo.gain.value=0;this.echo.connect(d);d.connect(fb).connect(d);d.connect(this.out);
+      // a room made of noise, so clicks sit in the stadium
+      const n=c.sampleRate*2.4,ir=c.createBuffer(2,n,c.sampleRate);for(let k=0;k<2;k++){const x=ir.getChannelData(k);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2)}const rv=this.rv=c.createConvolver();rv.buffer=ir;const rg=c.createGain();rg.gain.value=.22;this.sfx.connect(rv).connect(rg).connect(this.out);
+      this.mus.connect(this.lp);this.mus.connect(this.echo);this.amb.connect(this.lp);this.lp.connect(this.out);this.sfx.connect(this.out);this.vo.connect(this.out);
+      fetch('a/sfx.json').then(r=>r.json()).then(async m=>{const b=await c.decodeAudioData(await (await fetch('a/sfx.mp3')).arrayBuffer());this.map=m;this.sp=b})}
+    await this.c.resume();this.out.gain.setTargetAtTime(1,this.c.currentTime,.5);if(this.sec)this.scene(this.sec,1)}
+  stop(){this.on=false;if(!this.c)return;this.out.gain.setTargetAtTime(0,this.c.currentTime,.12);setTimeout(()=>{if(!this.on){this.c.suspend();for(const t of Object.values(this.tr))t.els.forEach(e=>e.pause());this.v?.pause()}},500)}
+  pause(p){if(!this.c||!this.on)return;if(p){this.c.suspend();for(const t of Object.values(this.tr))t.els.forEach(e=>{e._p=!e.paused;e.pause()});this.v?.pause()}else{this.c.resume();for(const t of Object.values(this.tr))t.els.forEach(e=>e._p&&e.play().catch(()=>{}));if(this.v&&!this.v.ended&&this.v.currentTime)this.v.play().catch(()=>{})}}
+  track(n){if(this.tr[n])return this.tr[n];const g=this.c.createGain();g.gain.value=0;g.connect(n[0]=='m'?this.mus:this.amb);const els=[0,1].map(()=>{const e=new Audio(`a/${n}.mp3`);e.preload='auto';this.c.createMediaElementSource(e).connect(g);return e});const t=this.tr[n]={g,els,i:0,v:0};
+    // two copies overlap at the seam, so loops never click or gap
+    els.forEach((e,i)=>e.addEventListener('timeupdate',()=>{if(e.duration&&e.currentTime>e.duration-2.2&&t.i===i&&t.v>0){t.i=1-i;els[1-i].currentTime=0;els[1-i].play().catch(()=>{})}}));return t}
+  scene(id,force){if(id===this.sec&&!force)return;this.sec=id;if(!this.on||!this.c)return;const s=SC[id]||SC.hero,want={};if(s[0])want[s[0]]=s[1];if(s[2])want[s[2]]=s[3];
+    for(const n of Object.keys(want))this.track(n);for(const[n,t]of Object.entries(this.tr)){const v=want[n]||0;t.g.gain.cancelScheduledValues(this.c.currentTime);t.g.gain.setTargetAtTime(v,this.c.currentTime,v?1.1:.7);if(v&&!t.v){t.els[t.i].play().catch(()=>{})}clearTimeout(t.k);if(!v&&t.v)t.k=setTimeout(()=>t.els.forEach(e=>e.pause()),3500);t.v=v}}
+  amt(k,v){this.a[k]=v}
+  tick(hold){if(!this.on||!this.c)return;const T=this.c.currentTime,a=this.a;// silence before the lift; the filter closes when he loses or when you hold
+    const f=19000*Math.pow(1-clamp(Math.max(a.dull*.86,a.slow*.72,hold*.55)),2.6)+260;this.lp.frequency.setTargetAtTime(f,T,.12);this.mus.gain.setTargetAtTime(clamp(1-a.lift*1.05)*(1-a.dull*.6),T,.1);this.amb.gain.setTargetAtTime(clamp(1-a.lift*.8),T,.1);this.echo.gain.setTargetAtTime(hold*.30+a.fill*.2,T,.15);for(const[n,t]of Object.entries(this.tr))if(n[0]=='m')t.els.forEach(e=>{const r=1-a.slow*.35-hold*.04;if(Math.abs(e.playbackRate-r)>.01){e.preservesPitch=false;e.playbackRate=r}})}
+  hit(n,pan=0,vol=1,note){if(!this.on||!this.sp||!this.map[n])return;const now=this.c.currentTime;this.last??={};if(now-(this.last[n]||0)<.045)return;this.last[n]=now;const [o,d]=this.map[n],s=this.c.createBufferSource();s.buffer=this.sp;s.playbackRate.value=note!=null?Math.pow(2,[0,3,5,7,10,12,15,17,19,-5][note]/12):.95+Math.random()*.1;const g=this.c.createGain();g.gain.value=vol;let p;if(this.c.createPanner){p=this.c.createPanner();p.panningModel='HRTF';p.positionX.value=clamp(pan,-1,1)*2;p.positionZ.value=-1.4;p.refDistance=1.6}else p=this.c.createStereoPanner();s.connect(g).connect(p).connect(this.sfx);s.start(0,o,d)}
+  // the narrator always finishes his sentence, even if you have scrolled on
+  say(id,cb){if(this.said?.has(id))return;(this.said??=new Set).add(id);if(!this.on)return;this.q.push([id,cb]);this.next()}
+  next(){if(this.v&&!this.v.ended||!this.q.length)return;while(this.q.length>1)this.q.shift();const[id,cb]=this.q.shift();const v=this.v=new Audio(`a/v_${id}.mp3`);this.c.createMediaElementSource(v).connect(this.vo);v.onplay=()=>cb(true);v.onended=()=>{cb(false);this.next()};v.onerror=()=>{this.v=null;cb(false)};v.play().catch(()=>{this.v=null;cb(false)});this.mus.gain.setTargetAtTime(.5,this.c.currentTime,.2)}
+}
