@@ -198,7 +198,7 @@ export function dribble(X){
     ring=new THREE.Mesh(new THREE.RingGeometry(.36,.395,56),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,depthWrite:false}));ring.rotation.x=-Math.PI/2;S.add(ring);o.home();
   };
   o.resize=a=>{asp=a};
-  o.grab=io=>{if(state==='goal'||state==='lost'){if(msg>.9)o.home();return true}if(state==='shot')return true;io.plane(0,tgt);if(tgt.distanceTo(b.position)<(io.touch?1.5:1.1)){grab=true;state='run';if(path.length<2)T0=performance.now();return true}return false};
+  o.grab=io=>{if(state==='goal'||state==='lost'){if(msg<.9)return true;o.home()}if(state==='shot')return true;io.plane(0,tgt);if(tgt.distanceTo(b.position)<(io.touch?1.5:1.1)){grab=true;state='run';if(path.length<2)T0=performance.now();return true}return false};
   o.click=io=>o.grab(io);
   o.release=()=>{if(!grab)return;grab=false;if(state!=='run')return;const near=b.position.z<-2.6;if(near||vel.length()>3.2){state='shot';const d=vel.lengthSq()>.6?vel.clone().normalize():v3(-b.position.x*.12,0,-1).normalize();const at=(GZ-b.position.z)/Math.min(-.2,d.z);const gx=clamp(b.position.x+d.x*at,-2.6,2.6);vel.set((gx-b.position.x),0,GZ-b.position.z).normalize().multiplyScalar(15);X.snd.hit('kick',b.position.x*.2)}else state='idle'};
   o.update=(p,dt,t,io)=>{
@@ -214,7 +214,7 @@ export function dribble(X){
     const kx=clamp(state==='shot'?b.position.x*.55:b.position.x*.32,-1.35,1.35);keeper.position.x=damp(keeper.position.x,kx,state==='shot'?2.6:3,D);keeper.rotation.y=0;
     if(state==='shot'&&b.position.z<GZ+.5&&Math.abs(b.position.x-keeper.position.x)<.30&&!o.saved){state='lost';msg=0;vel.set(vel.x*.3,0,6);X.snd.hit('thud');X.say('dr_save')}
     if(state==='shot'&&b.position.z<GZ-.4){if(Math.abs(b.position.x)<1.85){state='goal';msg=0;nets.material.uniforms.h.value.set(b.position.x,0,1);vel.multiplyScalar(.06);X.snd.hit('net',b.position.x*.2);X.snd.hit('roar');X.say('dr_goal',Math.max(6,Math.round(len*1.6)));X.keep(path)}else{state='lost';msg=0;X.say('dr_wide');X.snd.hit('ooh')}}
-    if(state==='goal'){b.position.z=Math.max(b.position.z,GZ-.62)}
+    if(state==='goal'){b.position.z=Math.max(b.position.z,GZ-.62)}if(state==='lost'&&msg>2.6)o.home();
     const nh=nets.material.uniforms.h.value;nh.z*=Math.exp(-1.8*dt);nets.material.uniforms.t.value=t;
     ring.position.set(b.position.x,.02,b.position.z);const k=(t*.8)%1;ring.scale.setScalar(state==='wait'?1+k*1.4:1);ring.material.opacity=state==='wait'?(1-k):grab?.5:0;X.cursor(io.plane(0,tgt)&&tgt.distanceTo(b.position)<1?2:0);o.busy=grab;
     th.tick(dt,t,null)};return o}
