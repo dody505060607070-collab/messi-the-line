@@ -23,7 +23,7 @@ export function hero(X){
     b=ball();b.position.set(-.42,BR,.12);S.add(b);gr.u.bp.value.set(-.42,0,.12);
     S.add(key('#dbe9ff',4.4,[-4.2,6.2,-7.5],1),key('#cfe0fb',3.0,[6.5,5.6,-6.5]),key('#d5e2f2',1.55,[-2.5,3.2,7]),key('#8fb8ea',.5,[5,2,5]));
     // the name stands in the mist behind him
-    wd=new THREE.Mesh(new THREE.PlaneGeometry(9.6,2.4),new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{m:U(word(()=>X.t('name'))),t:U(0),g:U(0),px:U(0)},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec2 v;uniform sampler2D m;uniform float t,g,px;${NOISE}void main(){float a=texture2D(m,v).a;float f=fbm(v*vec2(5.,2.)+vec2(t*.05,0.));a*=smoothstep(.02,.62,v.y+(f-.5)*.9);vec3 c=mix(vec3(.80,.89,1.)*.95,vec3(1.6,.98,.25),g);gl_FragColor=vec4(c,a*.94);}`}));
+    wd=new THREE.Mesh(new THREE.PlaneGeometry(9.6,2.4),new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{m:U(word(()=>X.t('name'))),t:U(0),g:U(0),px:U(0),f0:U(1)},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec2 v;uniform sampler2D m;uniform float t,g,px,f0;${NOISE}void main(){float a=texture2D(m,v).a;float f=fbm(v*vec2(5.,2.)+vec2(t*.05,0.));a*=smoothstep(.02,.62,v.y+(f-.5)*.9);vec3 c=mix(vec3(.80,.89,1.)*.95,vec3(1.6,.98,.25),g);gl_FragColor=vec4(c,a*.94*f0);}`}));
     wd.position.set(0,1.32,-3.6);S.add(wd);o.word=wd.material.uniforms.m.value;
     mi=mist(4,{z0:-14,z1:-2.4,y:-.35,w:22,h:3.4,op:.30});S.add(mi);
     dust=motes(X.low?120:420,[7,4,7],{size:.011,col:0xcfe4ff,op:.5,fall:.012});dust.position.y=1.6;S.add(dust);
@@ -31,7 +31,7 @@ export function hero(X){
     const P=[[-7,.02,-.4],[-4,.016,.55],[-2.2,.016,.1],[-1.1,.016,.72],[-.2,.016,.62],[.12,.018,.16],[-.02,.03,-.16],[-.3,.05,-.2],[-.36,.075,.06],[-.18,.05,.3],[-.42,.02,.36],[-.66,.02,.2],[-.6,.03,-.02],[-.46,.05,.0]].map(a=>v3(...a));
     th=new Thread(P,{r:.0085,seg:X.low?260:620,twist:26,env:.8,bend:30});S.add(th.mesh);o.thread=th;
   };
-  o.resize=a=>{asp=a;bd?.fit(a);const s=Math.min(1,a*1.02);wd?.scale.setScalar(s)};
+  o.resize=a=>{asp=a;bd?.fit(a);const s=Math.min(1,a*(a<.8?.78:1.02));wd?.scale.setScalar(s)};
   o.click=io=>{const h=man.hit(io.ndc,K);const q=h||v3(io.ndc.x*.8,1.2,0);man.ripple(q);X.snd.hit('gold',q.x)};
   o.update=(p,dt,t,io)=>{
     const f=fit(asp,.62),a=ss(.02,.42,p),z=ss(.46,1,p);
@@ -43,7 +43,7 @@ export function hero(X){
     const h=man.hit(n,K);if(h&&(io.speed>.002||idle>1.6||io.down))man.touch(h);
     X.cursor(h?1:0);
     if(io.hold>.22&&p<.9)fill=Math.min(1.12,fill+dt*.62);else fill=Math.max(-.12,fill-dt*(fill>1?.12:.34));man.u.uFill.value=fill;X.snd.amt('fill',clamp(fill));
-    wd.material.uniforms.t.value=t;wd.material.uniforms.g.value=clamp(fill*1.4-.4);wd.position.x=-io.sx*.16;bd.position.x=-io.sx*.9;
+    wd.material.uniforms.t.value=t;wd.material.uniforms.f0.value=1-a*.82;wd.material.uniforms.g.value=clamp(fill*1.4-.4);wd.position.x=-io.sx*.16;bd.position.x=-io.sx*.9;
     man.tick(dt,t,.17);mi.tick(t);dust.tick(t,X.h);io.plane(0,mp);gr.tick(t,mp);
     b.rotation.x=Math.sin(t*.4)*.05;b.rotation.y=t*.02;b.rotation.z=io.sx*.4;th.tick(dt,t,io,.05);
   };return o}
@@ -184,18 +184,18 @@ export function barca(X){
 /* ------------------------------------------------------------- dribble */
 export function dribble(X){
   const S=new THREE.Scene(),K=cam(34),o={id:'dribble',scene:S,camera:K,bg:0x12301c,focus:16,aperture:0,grade:{exp:1.05,sat:.86,con:1.08,bloom:.12,tint:[1,1,1.05],lift:[.004,.012,.014],vig:1.1,ca:.02}};
-  const GZ=-7.4,DEF=[[-1.5,-.2],[1.6,-1.6],[-.7,-3.1],[1.2,-4.6]];let b,men=[],me,keeper,asp=1,path=[],th,net,state='wait',vel=v3(),grab=false,tgt=v3(),T0=0,msg=0,ring,len=0,nets,slowm=1,wob=0;const st=v3(0,BR,2.7);
+  const GZ=-7.4,DEF=[[-1.5,-.2],[1.6,-1.6],[-.7,-3.1],[1.2,-4.6]];let b,men=[],me,keeper,asp=1,path=[],th,net,state='wait',vel=v3(),grab=false,tgt=v3(),T0=0,msg=0,ring,len=0,nets,slowm=1,wob=0;const st=v3(0,BR*1.75,2.7);
   o.home=()=>{b.position.copy(st);path=[st.clone().setY(.03)];len=0;state='wait';vel.set(0,0,0);th.mesh.visible=false;DEF.forEach((d,i)=>men[i].position.set(d[0],0,d[1]));o.done=false};
   o.init=async()=>{
     const [gt,m]=await Promise.all([X.grass(),Man.load('rest',{kit:'sta',env:.4,stone:.75})]);S.environment=X.env('night');
     S.add(pitch(gt,{size:44,fade:false,tint:'#a3b7a0',env:.7,line:CHALK('abs(vXZ.y+7.4)')+CHALK('max(abs(vXZ.x)-3.0,abs(vXZ.y+7.4)-1.6)')+CHALK('max(abs(vXZ.x)-6.4,abs(vXZ.y+7.4)-4.6)')+CHALK('length(vXZ-vec2(0.,-4.6))-.05')+CHALK('length(vXZ-vec2(0.,-4.6))-2.9+step(vXZ.y,-2.76)*9.')+CHALK('length(vXZ-vec2(0.,6.2))-3.4')}));
     const G=m.mesh.geometry;for(let i=0;i<5;i++){const q=new THREE.Mesh(G,m.mat);q.castShadow=true;q.position.set(...(i<4?[DEF[i][0],0,DEF[i][1]]:[0,0,GZ+.35]));S.add(q);if(i<4)men.push(q);else keeper=q}
-    b=ball({env:.9});S.add(b);const L=key('#e8f1ff',3.3,[-7,9,-4],1,12,X.low?1024:2048);L.shadow.radius=2;S.add(L,key('#bcd4ff',1.5,[8,8,-8]),key('#bcd4ff',.8,[3,9,9]));
+    b=ball({env:.9});b.scale.setScalar(1.75);S.add(b);const L=key('#e8f1ff',3.3,[-7,9,-4],1,12,X.low?1024:2048);L.shadow.radius=2;S.add(L,key('#bcd4ff',1.5,[8,8,-8]),key('#bcd4ff',.8,[3,9,9]));
     // goal: posts and a net that takes the ball
     const pm=new THREE.MeshStandardMaterial({color:0xf4f7fa,roughness:.35});const bar=(x,y,z,l,ax)=>{const q=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,l,12),pm);if(ax)q.rotation.z=Math.PI/2;q.position.set(x,y,z);q.castShadow=true;S.add(q)};bar(-1.9,.7,GZ,1.4);bar(1.9,.7,GZ,1.4);bar(0,1.4,GZ,3.9,1);
     nets=new THREE.Mesh(new THREE.PlaneGeometry(3.8,1.9,38,19),new THREE.ShaderMaterial({transparent:true,side:THREE.DoubleSide,uniforms:{h:U(new THREE.Vector3(0,0,0)),t:U(0)},vertexShader:'varying vec2 v;uniform vec3 h;uniform float t;void main(){v=uv;vec3 p=position;float k=sin(uv.x*3.1416);p.z=-k*.12*0.;float d=distance(vec2(uv.x*3.8-1.9,uv.y),vec2(h.x,.35));p.z-=h.z*exp(-d*d*2.2)*.75+sin(t*18.-d*7.)*h.z*.1*k;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',fragmentShader:'varying vec2 v;void main(){vec2 g=abs(fract(v*vec2(38.,19.))-.5);float l=smoothstep(.40,.47,max(g.x,g.y));gl_FragColor=vec4(vec3(.92,.96,1.),l*.75);}'}));nets.position.set(0,.68,GZ-.72);nets.rotation.x=-.72;S.add(nets);
     th=new Thread([st,st.clone().add(v3(0,0,-.1))],{r:.03,seg:10,twist:7,rad:6,bend:2});S.add(th.mesh);
-    ring=new THREE.Mesh(new THREE.RingGeometry(.24,.27,48),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,depthWrite:false}));ring.rotation.x=-Math.PI/2;S.add(ring);o.home();
+    ring=new THREE.Mesh(new THREE.RingGeometry(.36,.395,56),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,depthWrite:false}));ring.rotation.x=-Math.PI/2;S.add(ring);o.home();
   };
   o.resize=a=>{asp=a};
   o.grab=io=>{if(state==='goal'||state==='lost'){if(msg>.9)o.home();return true}if(state==='shot')return true;io.plane(0,tgt);if(tgt.distanceTo(b.position)<(io.touch?1.5:1.1)){grab=true;state='run';if(path.length<2)T0=performance.now();return true}return false};
@@ -204,12 +204,12 @@ export function dribble(X){
   o.update=(p,dt,t,io)=>{
     const f=fit(asp,1.05);K.position.set(io.sx*.5,17.4*Math.pow(f,.72),7.6);K.lookAt(io.sx*.2,0,-2.35);
     slowm=damp(slowm,io.hold>.35&&!grab?.25:1,5,dt);const D=Math.min(dt,.033)*slowm;const old=b.position.clone();msg+=dt;
-    if(grab){io.plane(0,tgt);const d=tgt.clone().setY(BR).sub(b.position);const s=Math.min(d.length()*9,7.4);if(d.length()>.001)vel.lerp(d.normalize().multiplyScalar(s),1-Math.exp(-14*D));}
+    if(grab){io.plane(0,tgt);const d=tgt.clone().setY(BR*1.75).sub(b.position);const s=Math.min(d.length()*9,7.4);if(d.length()>.001)vel.lerp(d.normalize().multiplyScalar(s),1-Math.exp(-14*D));}
     else if(state!=='shot')vel.multiplyScalar(Math.exp(-2.6*D));
     b.position.addScaledVector(vel,D);b.position.x=clamp(b.position.x,-6.8,6.8);b.position.z=Math.min(b.position.z,4);const mv=b.position.clone().sub(old),l=mv.length();if(l>1e-5)b.rotateOnWorldAxis(v3(mv.z,0,-mv.x).normalize(),l/BR);
     if(state!=='wait'){const q=path[path.length-1];if(b.position.distanceTo(q)>.2&&path.length<400){len+=b.position.distanceTo(q);path.push(b.position.clone().setY(.03));if(path.length>2){th.o.seg=Math.min(500,path.length*5);th.set(path);th.mesh.visible=true}if(l/D>3&&Math.random()<.22)X.snd.hit('touch',b.position.x*.15,.4)}}
     // defenders press the ball, each a little late
-    men.forEach((m,i)=>{const go=state==='run'||state==='idle';const d=b.position.clone().sub(m.position).setY(0),L=d.length();const base=DEF[i];if(go&&L<3.6){const lead=b.position.clone().addScaledVector(vel,.16+.04*i);const q=lead.sub(m.position).setY(0);m.position.addScaledVector(q.normalize(),(2.5+i*.22)*D)}else m.position.lerp(v3(base[0]+Math.sin(t*.8+i*2)*.7,0,base[1]),1-Math.exp(-1.2*D));
+    men.forEach((m,i)=>{const go=state==='run'||state==='idle';const d=b.position.clone().sub(m.position).setY(0),L=d.length();const base=DEF[i];if(go&&L<2.7){const lead=b.position.clone().addScaledVector(vel,.16+.04*i);const q=lead.sub(m.position).setY(0);m.position.addScaledVector(q.normalize(),(2.1+i*.2)*D)}else m.position.lerp(v3(base[0]+Math.sin(t*.8+i*2)*.7,0,base[1]),1-Math.exp(-1.2*D));
       const a=Math.atan2(b.position.x-m.position.x,b.position.z-m.position.z);m.rotation.y+=Math.atan2(Math.sin(a-m.rotation.y),Math.cos(a-m.rotation.y))*Math.min(1,D*7);m.position.y=0;if(go&&L<.34){state='lost';grab=false;msg=0;vel.set((Math.random()-.5)*5,0,4);X.snd.hit('thud');X.say('dr_lost')}});
     const kx=clamp(state==='shot'?b.position.x*.55:b.position.x*.32,-1.35,1.35);keeper.position.x=damp(keeper.position.x,kx,state==='shot'?2.6:3,D);keeper.rotation.y=0;
     if(state==='shot'&&b.position.z<GZ+.5&&Math.abs(b.position.x-keeper.position.x)<.30&&!o.saved){state='lost';msg=0;vel.set(vel.x*.3,0,6);X.snd.hit('thud');X.say('dr_save')}
@@ -238,7 +238,7 @@ export function losses(X){
   o.resize=a=>{asp=a};
   o.click=()=>{flash=1;X.snd.hit('thunder')};
   o.update=(p,dt,t,io)=>{
-    const f=fit(asp,.95);K.position.set(lerp(.9,.35,p)+io.sx*.3,lerp(1.0,1.32,p)+io.sy*.1,lerp(6.4,7.8,p)*f);K.lookAt(asp>.95?lerp(1.45,1.35,p):0,asp>.95?1.02:.86,0);
+    const f=fit(asp,.95);const d=X.rtl?-1:1;K.position.set(d*lerp(.9,.35,p)+io.sx*.3,lerp(1.0,1.32,p)+io.sy*.1,lerp(6.4,7.8,p)*f);K.lookAt(asp>.95?d*lerp(1.45,1.35,p):0,asp>.95?1.02:.86,0);
     flash=Math.max(0,flash-dt*2.2);const still=umb=damp(umb,io.hold>.2?1:0,3,dt);
     const n=[.24,.40,.56,.72];lamps.forEach((q,i)=>{const off=p>n[i];const w=off?0:1;if(!off&&q.on<.5)q.on=1;if(off&&q.on>.9)X.snd.hit('lampoff',(i-1.5)*.5);q.on=damp(q.on,w,off?16:5,dt);const k=q.on*(off?(.6+.4*Math.sin(t*70)):1);q.l.intensity=150*k+flash*60;q.cone.material.uniforms.o.value=k;q.g.children.forEach(c=>c.material.color.setScalar(.03+k*5))});
     o.dark=ss(.74,.95,p);o.grade.exp=1.55+flash*.8+o.dark*1.9;X.snd.amt('dull',ss(.0,.25,p)*(1-ss(.985,1,p)));
@@ -327,7 +327,7 @@ export function hall(X){
     S.add(key('#dbe8ff',1.6,[2,7,5],1,5),key('#ffd79a',1.7,[-6,3,2]),key('#7fa8e6',1.2,[6,2,-4]));spot=new THREE.PointLight('#ffe7bd',0,5,1.6);S.add(spot);
     dust=motes(X.low?80:260,[12,7,6],{size:.014,col:0xcfe0ff,op:.35,fall:.01});dust.position.y=2;S.add(dust);
     th=new Thread(Array.from({length:26},(_,i)=>{const k=i/25;return v3(lerp(-7,7,k),.2+Math.sin(k*15)*.5,-1.3+Math.cos(k*11)*.4)}),{r:.013,twist:12,bend:4,seg:500});S.add(th.mesh)};
-  o.resize=a=>{asp=a;bd?.fit(a,14);const c=a>1.1?5:a>.62?3:2,r=Math.ceil(10/c);o.rows=r;it.forEach((q,i)=>{const x=i%c,y=i/c|0,last=y===r-1&&10%c?(c-10%c)/2:0;q.g.position.set((x-(c-1)/2+last)*1.42*(X.rtl?-1:1),(r-1-y)*1.32-.25,0)});o.cy=((r-1)*1.32+.75)/2-.05;o.cz=Math.max((r*1.32+1.1)/2/Math.tan(15*Math.PI/180),(c*1.42+.5)/2/Math.tan(15*Math.PI/180)/a)};
+  o.resize=a=>{asp=a;bd?.fit(a,14);const c=a>1.1?5:a>.62?3:2,r=Math.ceil(10/c);o.rows=r;it.forEach((q,i)=>{const x=i%c,y=i/c|0,last=y===r-1&&10%c?(c-10%c)/2:0;q.g.position.set((x-(c-1)/2+last)*1.42*(X.rtl?-1:1),(r-1-y)*1.32-.25,0)});o.cy=((r-1)*1.32+.75)/2-.05;o.cz=Math.max((r*1.32+1.1)/2/Math.tan(15*Math.PI/180),(c*1.42+.5)/2/Math.tan(15*Math.PI/180)/a)*(a<.7?1.22:1)};
   const find=io=>{pick.setFromCamera(io.ndc,K);const h=pick.intersectObjects(it.map(q=>q.hit))[0];return h?h.object.userData.i:-1};
   o.click=io=>{const i=find(io);if(i>=0){it[i].v+=9;sel=i;X.hall(i);X.snd.hit('bell',(it[i].g.position.x)*.2,1,i)}};
   o.focusItem=i=>{sel=i;X.hall(i)};

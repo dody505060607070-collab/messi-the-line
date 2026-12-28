@@ -70,6 +70,7 @@ export const SOURCES=[
 ['48 trophies in the MLS count','https://www.mlssoccer.com/competitions/campeones-cup/news/lionel-messi-lifts-record-48th-trophy-as-inter-miami-win-campeones-cup','https://www.messistat.com/en/achievements'],
 ['672 for Barcelona, season by season','https://iffhs.com/posts/1242','https://www.goal.com/en-gb/lists/career-goals-lionel-messi-psg-barcelona-argentina/blt23528ffecf7832b4'],
 ['PSG: 75 matches, 32 goals','https://www.si.com/soccer/how-many-goals-has-lionel-messi-scored-in-his-career','https://www.goal.com/en-gb/lists/career-goals-lionel-messi-psg-barcelona-argentina/blt23528ffecf7832b4'],
+['Inter Miami: career total minus the other three rows','https://www.messistat.com/en'],
 ['Argentina: 208 matches, 126 goals, farewell to Benin','https://www.aljazeera.com/sports/2026/10/7/lionel-messis-last-game-for-argentina-ends-in-triumph-and-tears','https://en.wikipedia.org/wiki/Argentina_national_football_team_records_and_statistics'],
 ['2026 final, eight goals and four assists','https://www.espn.com/soccer/story/_/id/49402253/world-cup-spain-win-lionel-messi-argentina-reaction-analysis-ferran-torres','https://www.nbcchicago.com/world-cup/spain-argentina-final-messi-yamal-score/'],
 ['1.27 m at nine','https://www.conmebol.com/banners/un-medico-argentino-ayudo-la-pulga-messi-devenir-en-gigante-del-futbol-mundial/','https://www.elespectador.com/deportes/futbol-mundial/la-historia-del-problema-de-crecimiento-de-lionel-messi-article-489999/'],

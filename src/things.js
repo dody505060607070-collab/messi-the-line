@@ -39,7 +39,7 @@ export class Man{
           return c;}
         float gGold;float gH;float gEdge;`)
       .replace('#include <color_fragment>',`
-        float id=floor(vD.g*8.+.5);if(id==2.&&1.-vR.y>.90)discard;float rz=1.-vR.y;vec2 rr=vec2(vR.x,rz);float kn=0.;
+        float id=floor(vD.g*8.+.5);if(id==2.&&1.-vR.y>.785)discard;if(id==0.&&(1.-vR.y<.405||(1.-vR.y>.70&&1.-vR.y<1.24&&abs(vR.x)<.17)))discard;float rz=1.-vR.y;vec2 rr=vec2(vR.x,rz);float kn=0.;
         vec3 base=uSkin;float ro=.52;
         if(id==1.||id==2.||id==3.){float edge=vP.y-uKnit*2.3-(n2(vec2(vP.x*60.,uT))-.5)*.05;kn=step(edge,0.)*step(-.5,uKnit);
           base=id==1.?mix(shirt(uA,uB,uW,uN,rr,rz),shirt(uA2,uB2,uW2,uN2,rr,rz),kn):id==2.?mix(uS,uS2,kn):mix(uK,uK2,kn);ro=.86;
@@ -57,7 +57,7 @@ export class Man{
       .replace('#include <metalnessmap_fragment>','float metalnessFactor=gGold;')
       .replace('#include <normal_fragment_maps>',`{float hh=gH*.010+gGold*(n*.0085+.00055*sin(vP.y*34.+n*16.-uT*1.4));vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);vec3 r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1)*faceDirection;vec3 gr=sign(dt)*(dFdx(hh)*r1+dFdy(hh)*r2);normal=normalize(abs(dt)*normal-gr);}`)
       .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=vec3(1.,.55,.12)*gEdge*.55;')
-      .replace('#include <aomap_fragment>','float ao=mix(vD.r*vD.r,vD.r,.35);reflectedLight.indirectDiffuse*=ao;reflectedLight.indirectSpecular*=mix(ao,mix(.55,1.,vD.r)*2.3,gGold);reflectedLight.directDiffuse*=mix(1.,ao,.35);');};
+      .replace('#include <aomap_fragment>','float oc=vD.r;if(id==1.)oc=max(oc,mix(.97,.6,smoothstep(.13,.23,abs(vR.x))));/* the bake darkened cloth where it touched skin */float ao=mix(oc*oc,oc,.35);reflectedLight.indirectDiffuse*=ao;reflectedLight.indirectSpecular*=mix(ao,mix(.55,1.,vD.r)*2.3,gGold);reflectedLight.directDiffuse*=mix(1.,ao,.35);');};
     this.mesh=new THREE.Mesh(geo,mat);this.mesh.castShadow=this.mesh.receiveShadow=true;
     this.group=new THREE.Group();this.group.add(this.mesh);this.group.rotation.y=Math.PI;
     if(p){const q=firstMesh(p);q.geometry.applyMatrix4(q.matrixWorld);this.proxy=new THREE.Mesh(q.geometry,new THREE.MeshBasicMaterial({side:THREE.DoubleSide}));this.proxy.visible=false;this.group.add(this.proxy);this.ray=new THREE.Raycaster()}
@@ -89,6 +89,7 @@ export function ball(o={}){const m=new THREE.Mesh(new THREE.SphereGeometry(o.r||
 export class Thread{
   constructor(pts,o={}){this.o=o;this.u={head:U(o.head??1),tail:U(0),ro:U(new THREE.Vector3(0,-99,0)),rd:U(new THREE.Vector3(0,0,-1)),push:U(0),gold:U(o.gold||0),len:U(1),t:U(0),slack:U(o.slack||0),wob:U(o.wob||0)};
     const m=this.mat=new THREE.MeshStandardMaterial({roughness:.68,envMapIntensity:o.env??1,emissive:col(o.glow||'#000'),side:THREE.FrontSide});
+    m.customProgramCacheKey=()=>'thread'+(o.bend||14)+'_'+(o.twist||9);
     m.onBeforeCompile=s=>{Object.assign(s.uniforms,this.u);
       const vs=`attribute float along;varying float vA;varying float vAng;uniform vec3 ro,rd;uniform float push,t,wob,slack;`;
       const vb=`vec3 transformed=position;vA=along;vAng=uv.y;{vec3 w=(modelMatrix*vec4(position,1.)).xyz;vec3 q=w-ro;vec3 c=q-rd*dot(q,rd);float d=length(c);vec3 dir=c/max(d,.0001);float k=exp(-d*d*${(o.bend||14).toFixed(1)})*push;transformed+=(transpose(mat3(modelMatrix))*dir)*k;transformed.y+=sin(along*90.+t*2.2)*wob;}`;
@@ -108,7 +109,7 @@ export function grass(n,R,o={}){
   const p=new Float32Array(n*4),q=new Float32Array(n*2);for(let i=0;i<n;i++){const a=Math.random()*6.283,q_=Math.pow(Math.random(),.62),r=q_*R;p.set([Math.cos(a)*r*(o.sx||1)+(o.x||0),Math.sin(a)*r*(o.sz||1)+(o.z||0),Math.random()*6.283,(.6+Math.random()*.8)*(1-.85*q_**5)],i*4);q.set([Math.random(),Math.random()],i*2)}
   g.setAttribute('ip',new THREE.InstancedBufferAttribute(p,4));g.setAttribute('iq',new THREE.InstancedBufferAttribute(q,2));g.instanceCount=n;g.boundingSphere=new THREE.Sphere(new THREE.Vector3(o.x||0,0,o.z||0),R*2);
   const u={t:U(0),hgt:U(o.h||.030),wid:U(o.w||.0072),mp:U(new THREE.Vector3(0,-9,0)),bp:U(new THREE.Vector3(0,-9,0)),ca:U(col(o.a||'#1f4a22')),cb:U(col(o.b||'#86b24a')),wind:U(.25),fall:U(R)};
-  const m=new THREE.MeshStandardMaterial({roughness:.62,side:THREE.DoubleSide,envMapIntensity:o.env??.7});
+  const m=new THREE.MeshStandardMaterial({roughness:.62,side:THREE.DoubleSide,envMapIntensity:o.env??.7});m.customProgramCacheKey=()=>'grass'+(o.line||'');
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>\nattribute vec4 ip;attribute vec2 iq;uniform float t,hgt,wid,wind,fall;uniform vec3 mp,bp;varying float vH;varying vec2 vQ;varying vec2 vXZ;${NOISE}`)
     .replace('#include <beginnormal_vertex>','float ca_=cos(ip.z),sa_=sin(ip.z);vec3 objectNormal=normalize(vec3(sa_*.55,1.,ca_*.55));')
     .replace('#include <begin_vertex>',`float H=hgt*ip.w;float y=position.y;vec2 root=ip.xy;vXZ=root;float gust=n2(root*1.3+t*.9);vec2 lean=vec2(sa_,ca_)*(.35+.4*iq.x)*H+vec2(gust-.4,.2)*wind*H*1.6;
@@ -118,7 +119,7 @@ export function grass(n,R,o={}){
   const M=new THREE.Mesh(g,m);M.receiveShadow=true;M.u=u;M.tick=(t,mp)=>{u.t.value=t;if(mp)u.mp.value.lerp(mp,.2)};return M}
 // pitch under the blades; `line` is GLSL that may paint chalk into gc using vXZ
 export function pitch(tex,o={}){tex.wrapS=tex.wrapT=THREE.RepeatWrapping;const u={f0:U(o.f0??9),f1:U(o.f1??26),tint:U(col(o.tint||'#8fb08a')),bpos:U(new THREE.Vector3(0,-9,0))};
-  const m=new THREE.MeshStandardMaterial({map:tex,roughness:.9,transparent:o.fade??true,envMapIntensity:o.env??.5});
+  const m=new THREE.MeshStandardMaterial({map:tex,roughness:.9,transparent:o.fade??true,envMapIntensity:o.env??.5});m.customProgramCacheKey=()=>'pitch'+(o.line||'')+o.rep+o.fade;
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vXZ;').replace('#include <begin_vertex>','#include <begin_vertex>\nvXZ=(modelMatrix*vec4(position,1.)).xz;');
     s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>\nvarying vec2 vXZ;uniform float f0,f1;uniform vec3 tint;${NOISE}`).replace('#include <map_fragment>',`vec3 gc=texture2D(map,vXZ*${(o.rep||.55).toFixed(2)}).rgb;gc=mix(gc,texture2D(map,vXZ*${((o.rep||.55)*.23).toFixed(3)}+.37).rgb,.4);gc*=tint;float strp=smoothstep(-.02,.02,sin(vXZ.y*1.15));gc*=mix(.75,1.12,strp);${o.line||''}diffuseColor.rgb=gc;diffuseColor.a=${o.fade===false?'1.':'1.-smoothstep(f0,f1,length(vXZ))'};`)};
   const M=new THREE.Mesh(new THREE.PlaneGeometry(o.size||90,o.size||90),m);M.rotation.x=-Math.PI/2;M.receiveShadow=true;M.renderOrder=-5;return M}
