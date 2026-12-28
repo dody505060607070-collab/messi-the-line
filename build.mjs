@@ -1,4 +1,4 @@
-import {build} from 'esbuild';import fs from 'fs';import {T,NAMES,SOURCES} from './src/content.js';import {SEASONS} from './src/scenes-data.js';
+import {build} from 'esbuild';import fs from 'fs';import {T,NAMES,SOURCES,FACE} from './src/content.js';import {SEASONS} from './src/scenes-data.js';
 const out='dist';fs.rmSync(out,{recursive:true,force:true});fs.cpSync('pub',out,{recursive:true});
 const t=k=>`data-t="${k}">${T[k][0]}`;const c=(k,a,b,cls='',tag='p')=>`<${tag} class="c ${cls}" data-in="${a}"${b!=null?` data-out="${b}"`:''} ${t(k)}</${tag}>`;
 const sec=(id,h,inner)=>`<section id="${id}" data-s="${id}" style="--h:${h}"><div class="pin">${inner}</div></section>`;
@@ -11,7 +11,7 @@ const body=`
 <div id="ld" role="progressbar" aria-label="${T.loading[0]}" data-al="loading" aria-valuemin="0" aria-valuemax="100"><canvas id="lc"></canvas><div class="go"><button id="go" class="b1" ${t('begin')}</button><button id="go2" class="b2" ${t('begin2')}</button><button id="go3" class="b2" hidden></button></div></div>
 <p id="nogl" class="nogl" ${t('nogl')}</p>
 <header><a href="#hero" id="top"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M3 26C10 26 9 9 16 9s3 17 9 17 6-6 6-10"/><circle cx="31" cy="13" r="2.6"/></svg><span data-t="name">${T.name[0]}</span></a>
-<nav class="tools"><div class="lang"><button data-l="en" lang="en" aria-label="English">EN</button><button data-l="es" lang="es" aria-label="Español">ES</button><button data-l="ar" lang="ar" aria-label="العربية">ع</button></div>
+<nav class="tools">
 <button id="sb" aria-pressed="false" aria-label="${T.snd[0]}" data-al="snd"><svg viewBox="0 0 44 20" aria-hidden="true"><path d="M2 10H42"/><path d="M2 10C6 -2 8 22 13 10S20 0 23 10s6 9 9 0 5-5 10 0"/></svg></button>
 <button id="mb" aria-expanded="false" aria-controls="menu"><span data-t="menu">${T.menu[0]}</span></button></nav></header>
 <nav id="rail" aria-label="${T.menu[0]}" data-al="menu"><i></i>${ids.map(i=>`<a href="#${i}" data-g="${i}"><span data-n="${i}">${NAMES[i][0]}</span></a>`).join('')}</nav>
@@ -21,6 +21,7 @@ const body=`
 <div id="hold" aria-hidden="true"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34"/><circle cx="40" cy="40" r="34" pathLength="1"/></svg><span ${t('u_hold')}</span></div>
 <main>
 ${sec('hero',2.9,`<h1 class="sr" data-t="title">${T.title[0]}</h1><div id="next" class="c" data-in="-.1" data-out=".16"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M0 60V0M0 60H60M0 47A13 13 0 0 1 13 60"/><path class="flag" d="M0 0L17 6 0 13"/></svg><div><span ${t('n_next')}</span><b></b><small></small></div></div>${c('h_hint',-.1,.16,'hint')}${c('h_sky',.24,.56,'side')}${c('h_ball',.82,null,'low')}`)}
+${FACE?sec('face',2.2,`${c('v_1',.10,.94,'h h-f','h2')}${c('v_2',.22,.94,'t t-f')}${c('v_3',.34,.94,'s s-f')}`):''}
 ${sec('rosario',2.4,`${c('r_1',.04,.94,'h h-tl','h2')}${c('r_2',.22,.94,'t t-tl')}${c('r_3',.58,.94,'s s-br')}`)}
 ${sec('wall',2.9,`${c('w_1',.06,.36,'t t-w')}${c('w_2',.38,.66,'t t-w')}${c('w_3',.68,.97,'t t-w')}`)}
 ${sec('napkin',2.7,`${c('p_1',.03,.97,'h h-n','h2')}${c('p_2',.30,.97,'t t-n')}${c('p_3',.66,.97,'s s-n')}`)}

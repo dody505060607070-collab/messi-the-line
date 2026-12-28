@@ -9,7 +9,7 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelecto
 const store={get(k){try{return localStorage.getItem('ln_'+k)}catch{return null}},set(k,v){try{localStorage.setItem('ln_'+k,v)}catch{}}};
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,coarse=matchMedia('(pointer:coarse)').matches,low=coarse||innerWidth<700||(navigator.hardwareConcurrency||8)<4;
 const Q=new URLSearchParams(location.search);
-let li=Math.max(0,LANGS.indexOf(store.get('lang')??navigator.language.slice(0,2)));
+let li=0; // English only. the other two languages are still in content.js
 const t=(k,v={})=>{let s=(T[k]||[k,k,k])[li];for(const q in v)s=s.replace(`{${q}}`,v[q]);return s};
 const X={t,low,big:low?'':(innerWidth*devicePixelRatio>2600?'-4':'-2'),h:800,snd:new Snd(),keepPaths:[]};
 history.scrollRestoration='manual';
@@ -109,7 +109,7 @@ function go(id,first){const s=secs.find(q=>q.id===id);const y=id==='end'?$('foot
   setTimeout(async()=>{const t0=performance.now();while(s&&!s.ok&&!s.bad&&performance.now()-t0<9000)await new Promise(r=>setTimeout(r,60));lenis?lenis.scrollTo(y,{immediate:true,force:true}):scrollTo(0,y);tick.y=y;ten.className.baseVal='open';setTimeout(()=>{ten.className.baseVal='';going=false},900)},1050)}
 function menu(on){const m=$('#menu');const o=on??m.hidden;if(o===!m.hidden)return;if(o){m.hidden=false;requestAnimationFrame(()=>m.classList.add('on'));lenis?.stop();$('#menu a').focus({preventScroll:true});rope()}else{m.classList.remove('on');lenis?.start();setTimeout(()=>m.hidden=true,450);$('#mb').focus({preventScroll:true})}$('#mb').setAttribute('aria-expanded',o)}
 let hov=null;function rope(){const m=$('#menu');if(m.hidden)return;const c=$('#rope'),r=m.getBoundingClientRect(),cur=$(`#menu a[data-g="${X.cur}"]`)||$('#menu a'),h=hov||cur,a=cur.getBoundingClientRect(),b=h.getBoundingClientRect(),d=X.rtl?-1:1,ax=X.rtl?a.right:a.left,bx=X.rtl?b.right:b.left;const x0=ax-26*d,y0=a.top+a.height/2,x1=bx-26*d,y1=b.top+b.height/2;c.setAttribute('viewBox',`0 0 ${r.width} ${r.height}`);const sag=Math.min(170,40+Math.abs(y1-y0)*.35);$('path',c).setAttribute('d',`M${X.rtl?r.width:0} ${y0-30}C${x0-90*d} ${y0-30} ${x0-60*d} ${y0} ${x0} ${y0}S${x0-sag*d} ${lerp(y0,y1,.5)} ${x1} ${y1}`);$('circle',c).setAttribute('cx',x1);$('circle',c).setAttribute('cy',y1);const im=$('#peek'),src=`i/${PEEK[h.dataset.g]}.webp`;if(im.getAttribute('src')!==src){im.classList.remove('on');im.onload=()=>im.classList.add('on');im.src=src}}
-const PEEK={hero:'stadium',rosario:'rosario',wall:'wall',napkin:'napkin',barca:'masia',dribble:'grass',losses:'tunnel',lusail:'lusail',cities:'miami',hall:'hall',numbers:'net',last:'confetti',end:'crowd'}
+const PEEK={hero:'stadium',face:'face',rosario:'rosario',wall:'wall',napkin:'napkin',barca:'masia',dribble:'grass',losses:'tunnel',lusail:'lusail',cities:'miami',hall:'hall',numbers:'net',last:'confetti',end:'crowd'}
 $$('#menu a,#rail a').forEach(a=>{a.addEventListener('click',e=>{e.preventDefault();go(a.dataset.g)});if(a.closest('#menu')){a.addEventListener('pointerenter',()=>{hov=a;rope();X.snd.hit('tick',0,.4)});a.addEventListener('focus',()=>{hov=a;rope()})}});
 $('#mb').onclick=()=>menu();$('#mc').onclick=()=>menu(false);$$('.lang button').forEach(b=>b.onclick=()=>{lang(LANGS.indexOf(b.dataset.l));secs.forEach(s=>s.ok&&s.sc.resize?.(innerWidth/innerHeight));rope()});
 const sb=$('#sb');const setS=on=>{on?X.snd.start():X.snd.stop();sb.setAttribute('aria-pressed',on);store.set('snd',on?1:0)};sb.onclick=()=>setS(sb.getAttribute('aria-pressed')!=='true');

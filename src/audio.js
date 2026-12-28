@@ -1,6 +1,6 @@
 // place, feet, ball, crowd, music. nothing plays before the visitor asks for it
 import {clamp} from './core.js';
-const SC={hero:['a_night',.55,'m_line',.55],rosario:['a_rosario',.7,'m_rosario',.8],wall:['a_rosario',.5,'m_rosario',.55],napkin:['a_cafe',.7,'m_rosario',.35],barca:['a_crowd',.35,'m_barca',.8],dribble:['a_night',.8,'m_barca',.35],losses:['a_rain',.8,null,0],lusail:['a_crowd',.75,'m_lusail',.9],cities:['a_rain',.0,'m_barca',.5],hall:['a_hall',.8,'m_line',.6],numbers:['a_hall',.3,'m_barca',.45],last:['a_night',.6,'m_last',.9],end:['a_night',.3,'m_last',.6]};
+const SC={hero:['a_night',.55,'m_line',.55],face:['a_hall',.5,'m_line',.4],rosario:['a_rosario',.7,'m_rosario',.8],wall:['a_rosario',.5,'m_rosario',.55],napkin:['a_cafe',.7,'m_rosario',.35],barca:['a_crowd',.35,'m_barca',.8],dribble:['a_night',.8,'m_barca',.35],losses:['a_rain',.8,null,0],lusail:['a_crowd',.75,'m_lusail',.9],cities:['a_rain',.0,'m_barca',.5],hall:['a_hall',.8,'m_line',.6],numbers:['a_hall',.3,'m_barca',.45],last:['a_night',.6,'m_last',.9],end:['a_night',.3,'m_last',.6]};
 export class Snd{
   constructor(){this.on=false;this.tr={};this.buf={};this.a={fill:0,slow:0,lift:0,dull:0};this.q=[];this.cur=null}
   async start(){if(this.on)return;this.on=true;

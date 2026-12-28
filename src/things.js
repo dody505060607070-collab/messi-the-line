@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import {NOISE,textTex,C} from './core.js';
+import {NOISE,textTex,C,img} from './core.js';
 import {panels,PANEL_UV} from './panels.js';
 const U=v=>({value:v}),col=c=>new THREE.Color(c);
 export const gltf=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -16,9 +16,10 @@ export const KIT={ // a,b shirt, shorts, socks, number, stripe width (0 = plain)
   sta:['#8fa0b3','#8fa0b3','#76869a','#8fa0b3','#5f6f84',0]};
 let ten;const tenTex=()=>ten??=textTex((g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font=`900 ${h*.92}px "Anybody"`;g.fontStretch='semi-condensed';g.textAlign='center';g.textBaseline='middle';g.save();g.translate(w/2,h*.53);const m=g.measureText('10').width;g.scale(w*.92/m,1);g.fillText('10',0,0);g.restore()},512,512);
 const NB=40;
+const PPM={'p-sky':[806,1509],'p-lift':[714,1513],'p-bar':[879,1514],'p-navy':[879,1514],'p-bow':[900,1514]}; // pixels per metre, and where the boots end
 // his statue. cloth and skin by default; liquid gold wherever `touch` has been
 export class Man{
-  static async load(name,o={}){const[g,p]=await Promise.all([load(name),o.touch?load(name+'.p'):null]);return new Man(g,p,o)}
+  static async load(name,o={}){const[g,p,...T]=await Promise.all([load(name),o.touch?load(name+'.p'):null,...(o.photo||[]).map(n=>n&&img(n,o.big??''))]);const m=new Man(g,p,o);if(T.length)m.wear(o.photo[0],T,o);return m}
   constructor(g,p,o){
     const m=firstMesh(g),geo=m.geometry;geo.applyMatrix4(m.matrixWorld);
     if(geo.attributes.color){geo.setAttribute('dat',geo.attributes.color);geo.deleteAttribute('color')}
@@ -63,11 +64,41 @@ export class Man{
     if(p){const q=firstMesh(p);q.geometry.applyMatrix4(q.matrixWorld);this.proxy=new THREE.Mesh(q.geometry,new THREE.MeshBasicMaterial({side:THREE.DoubleSide}));this.proxy.visible=false;this.group.add(this.proxy);this.ray=new THREE.Raycaster()}
     this.last=new THREE.Vector3(0,-9,0);
   }
+  // the photograph. the sculpture under it only casts the shadow and catches the pointer
+  wear(name,[a,g,b],o){
+    const [ppm,foot]=PPM[name],w=1024/ppm,h=1536/ppm,u=this.pu={a:U(a),g:U(g||a),b:U(b||a),hasG:U(g?1:0),gain:U(o.gain??1),tint:U(col(o.tint||'#ffffff')),lamp:U(new THREE.Vector4(0,-9,0,.5)),op:U(1),wet:U(o.wet||0),uBr:this.u.uBr,uAge:this.u.uAge,uRip:this.u.uRip,uFill:this.u.uFill,uKnit:this.u.uKnit,uT:this.u.uT};
+    const q=this.photo=new THREE.Mesh(new THREE.PlaneGeometry(w,h).translate(0,h/2-(1536-foot)/ppm-.012,0),new THREE.ShaderMaterial({transparent:true,uniforms:u,
+      vertexShader:`varying vec2 v,q;varying vec3 r_,c_;void main(){v=uv;q=position.xy;vec3 c=vec3(modelMatrix[3]);vec3 r=normalize(vec3(viewMatrix[0][0],0.,viewMatrix[2][0]));r_=r;c_=c;gl_Position=projectionMatrix*viewMatrix*vec4(c+r*position.x+vec3(0.,position.y,0.),1.);}`,
+      fragmentShader:`varying vec2 v,q;varying vec3 r_,c_;uniform sampler2D a,g,b;uniform float hasG,gain,op,uFill,uKnit,uT,wet;uniform vec3 tint;uniform vec4 lamp;uniform vec4 uBr[${NB}];uniform float uAge[${NB}];uniform vec4 uRip[3];${NOISE}
+      vec2 loc(vec3 p){return vec2(dot(p-c_,r_),p.y-c_.y);}
+      float field(vec2 p){float f=0.,na=n2(vec2(p.x*34.,3.)),nb=n2(vec2(p.x*34.+9.,7.));for(int i=0;i<${NB};i++){if(uBr[i].w<=0.)continue;vec2 d=p-loc(uBr[i].xyz);float a=uAge[i],k=.55+.9*mix(na,nb,fract(float(i)*.37));if(d.y<0.)d.y/=1.+a*2.1*k;else d.y*=1.+a*.8;f+=uBr[i].w*exp(-dot(d,d)*(74.+a*46.));}return f;}
+      float height(vec2 p){float n=fbm(p*8.+vec2(0.,uT*.05)),f=field(p),h=f+(n-.5)*.42*smoothstep(.02,.35,f);float lvl=uFill*2.45-p.y+(fbm(vec2(p.x*7.,p.y*4.-uT*.8))-.5)*.32;return max(h,step(0.,uFill)*smoothstep(-.02,.12,lvl));}
+      void main(){float al=smoothstep(.30,.96,texture2D(a,v).a)*op;if(al<.03)discard;vec3 c=texture2D(a,v).rgb;
+        if(uKnit>-.5){float e=q.y-uKnit*2.3-(n2(vec2(q.x*60.,uT))-.5)*.05;vec3 B=texture2D(b,v).rgb;c=mix(c,B,step(e,0.));c=mix(c,vec3(1.),exp(-e*e*9000.));}
+        float rg=0.;vec2 rd=vec2(0.);for(int i=0;i<3;i++){vec2 k=q-loc(uRip[i].xyz);float d=length(k)-uRip[i].w,w=exp(-d*d*150.)*smoothstep(2.1,.2,uRip[i].w);rg+=w;rd+=normalize(k+.0001)*w*sign(d)*.006;}
+        if(hasG>.5){float h=max(height(q),rg*1.2);if(h>.05){vec2 e=vec2(.006,0.);vec2 gr=vec2(height(q+e.xy)-h,height(q+e.yx)-h)/.006;gr=clamp(gr*.0006,-.007,.007)*step(rg,.02);
+          vec3 G=texture2D(g,v+gr*vec2(1.,.66)+rd).rgb;float k=smoothstep(.36,.44,h),rim=smoothstep(.28,.38,h)-smoothstep(.40,.62,h);
+          float sh=dot(normalize(vec3(-gr*240.,1.)),normalize(vec3(-.45,.7,.55)));G*=.82+.5*sh;G+=vec3(1.,.62,.2)*pow(max(sh,0.),14.)*.5;c=mix(c*(1.-.45*smoothstep(.16,.36,h)),G*1.25,k)+vec3(1.,.55,.14)*rim*.55;}}
+        c+=c*vec3(1.,.93,.82)*lamp.w*exp(-dot(q-loc(lamp.xyz),q-loc(lamp.xyz))*7.);
+        c*=mix(.62,1.,smoothstep(-.02,.16,q.y));gl_FragColor=vec4(c*tint*gain,al);}`}));
+    q.frustumCulled=false;q.renderOrder=2;this.group.add(q);
+    this.skin=this.mesh.material;this.mask=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false,side:THREE.DoubleSide});this.mesh.material=this.mask}
+  // seen from high above, a photograph would be a line: there the sculpture takes over
+  steep(k){this.mesh.material=k>0?this.skin:this.mask;this.pu.op.value=1-k;this.photo.visible=k<1}
   hit(ndc,cam){this.group.updateMatrixWorld(true);this.ray.setFromCamera(ndc,cam);this.proxy.visible=true;const h=this.ray.intersectObject(this.proxy,false)[0];this.proxy.visible=false;return h?.point}
   touch(p,s=1){if(p.distanceTo(this.last)<.028)return;const n=Math.min(6,Math.ceil(this.last.distanceTo(p)/.05));for(let k=1;k<=(this.last.y<-5||n>5?1:n);k++){const q=this.last.y<-5||n>5?p:this.last.clone().lerp(p,k/n);this.br[this.i].set(q.x,q.y,q.z,.95*s);this.age[this.i]=0;this.i=(this.i+1)%NB}this.last.copy(p)}
   ripple(p){this.ri=((this.ri||0)+1)%3;this.rip[this.ri].set(p.x,p.y,p.z,0)}
   kit(a,b){const f=(k,s)=>{const q=KIT[k];['uA','uB','uS','uK','uN'].forEach((n,i)=>this.u[n+s].value.set(q[i]));this.u['uW'+s].value=q[5]};f(a,'');f(b||a,'2')}
   tick(dt,t,cool=.3){this.u.uT.value=t;for(let i=0;i<NB;i++){if(this.br[i].w>0){this.age[i]+=dt;this.br[i].w=Math.max(0,this.br[i].w-dt*cool*(.35+this.age[i]*.35))}}for(const r of this.rip)if(r.w<3)r.w+=dt*1.45}
+}
+
+// a real trophy, cut from its photograph: it leans to the pointer and a light runs over it
+export class Prize{
+  static async load(n,h,o={}){return new Prize(await img(n,o.big??''),h,o)}
+  constructor(t,h,o){const w=h*t.image.width/t.image.height,u=this.u={m:U(t),s:U(0),l:U(new THREE.Vector2()),gain:U(o.gain??1),t:U(0),op:U(1)};
+    this.mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,h,12,12).translate(0,h/2,0),new THREE.ShaderMaterial({transparent:true,uniforms:u,vertexShader:`varying vec2 v;void main(){v=uv;vec3 p=position;float x=uv.x*2.-1.;p.z+=sqrt(max(0.,1.-x*x))*${(w*.30).toFixed(4)};gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
+      fragmentShader:`varying vec2 v;uniform sampler2D m;uniform float s,gain,t,op;uniform vec2 l;void main(){vec4 c=texture2D(m,v);if(c.a<.03)discard;float y=dot(c.rgb,vec3(.3,.5,.2));float d=length((v-.5-l*.5)*vec2(.8,1.));vec3 k=c.rgb*(1.+.55*exp(-d*d*9.));float b=v.x*.8+v.y*.45-s*1.9+.3;k+=c.rgb*vec3(1.,.9,.7)*exp(-b*b*90.)*(1.2+y*3.);gl_FragColor=vec4(k*gain,c.a*op);}`}));
+    this.sh=new THREE.Mesh(new THREE.PlaneGeometry(w,h).translate(0,h/2,0),new THREE.MeshBasicMaterial({map:t,alphaTest:.5,colorWrite:false,depthWrite:false,side:THREE.DoubleSide}));this.sh.castShadow=true;this.group=new THREE.Group();this.group.add(this.mesh,this.sh)}
 }
 
 let pm;const panelTex=()=>{if(pm)return pm;const m=panels();pm=new THREE.DataTexture(m.d,m.W,m.H);pm.minFilter=pm.magFilter=THREE.LinearFilter;pm.wrapS=THREE.RepeatWrapping;pm.needsUpdate=true;return pm};
