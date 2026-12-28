@@ -33,8 +33,8 @@ export class Man{
       s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 dat;varying vec4 vD;varying vec2 vR;varying vec3 vP;uniform vec4 uRip[3];')
         .replace('#include <begin_vertex>','vec3 transformed=position;vD=dat;vR=uv;vP=(modelMatrix*vec4(position,1.)).xyz;for(int i=0;i<3;i++){float d=distance(vP,uRip[i].xyz)-uRip[i].w;transformed+=normal*.012*exp(-d*d*260.)*smoothstep(1.9,.3,uRip[i].w);}');
       s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-        varying vec4 vD;varying vec2 vR;varying vec3 vP;uniform vec3 uA,uB,uS,uK,uN,uA2,uB2,uS2,uK2,uN2,uSkin,uHair;uniform float uW,uW2,uKnit,uFill,uT,uStone,uGl;uniform sampler2D uTen;uniform vec4 uBr[${NB}];uniform float uAge[${NB}];uniform vec4 uRip[3];${NOISE}
-        float field(vec3 p){float f=0.;float na=n2(vec2(p.x*34.,p.z*20.)),nb=n2(vec2(p.x*34.+9.,p.z*20.+4.));for(int i=0;i<${NB};i++){vec3 d=p-uBr[i].xyz;float a=uAge[i];float k=.55+.9*mix(na,nb,fract(float(i)*.37));if(d.y<0.)d.y/=1.+a*2.1*k;else d.y*=1.+a*.8;f+=uBr[i].w*exp(-dot(d,d)*(74.+a*46.));}return f;}
+        varying vec4 vD;varying vec2 vR;varying vec3 vP;uniform vec3 uA,uB,uS,uK,uN,uA2,uB2,uS2,uK2,uN2,uSkin,uHair;uniform float uW,uW2,uKnit,uFill,uT,uStone,uGl;uniform sampler2D uTen;uniform vec4 uRip[3];${NOISE}
+        float field(vec3 p){return 0.;}
         vec3 shirt(vec3 a,vec3 b,float w,vec3 num,vec2 r,float z){float back=step(abs(r.x),4.);vec3 c=a;if(w>0.){float x=r.x>8.&&r.x<14.?r.x-10.:(r.x>15.?(r.x-20.)*1.4:r.x);float s=abs(fract(x/(2.*w)+.25)-.5)*2.;float e=fwidth(x)/w*1.2;c=mix(a,b,smoothstep(.5-e,.5+e,s));}
           if(back>.5){vec2 q=vec2(.5-r.x/.25*.92,(z-1.02)/.255);if(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.)c=mix(c,num,smoothstep(.4,.6,texture2D(uTen,q).r));}
           return c;}
@@ -120,13 +120,13 @@ export function ball(o={}){const m=new THREE.Mesh(new THREE.SphereGeometry(o.r||
 export class Thread{
   constructor(pts,o={}){this.o=o;this.u={head:U(o.head??1),tail:U(0),ro:U(new THREE.Vector3(0,-99,0)),rd:U(new THREE.Vector3(0,0,-1)),push:U(0),gold:U(o.gold||0),len:U(1),t:U(0),slack:U(o.slack||0),wob:U(o.wob||0)};
     const m=this.mat=new THREE.MeshStandardMaterial({roughness:.68,envMapIntensity:o.env??1,emissive:col(o.glow||'#000'),side:THREE.FrontSide});
-    m.customProgramCacheKey=()=>'thread'+(o.bend||14)+'_'+(o.twist||9);
+    m.customProgramCacheKey=()=>'thread';this.u.bnd=U(o.bend||14);this.u.twi=U(o.twist||9);
     m.onBeforeCompile=s=>{Object.assign(s.uniforms,this.u);
-      const vs=`attribute float along;varying float vA;varying float vAng;uniform vec3 ro,rd;uniform float push,t,wob,slack;`;
-      const vb=`vec3 transformed=position;vA=along;vAng=uv.y;{vec3 w=(modelMatrix*vec4(position,1.)).xyz;vec3 q=w-ro;vec3 c=q-rd*dot(q,rd);float d=length(c);vec3 dir=c/max(d,.0001);float k=exp(-d*d*${(o.bend||14).toFixed(1)})*push;transformed+=(transpose(mat3(modelMatrix))*dir)*k;transformed.y+=sin(along*90.+t*2.2)*wob;}`;
+      const vs=`attribute float along;varying float vA;varying float vAng;uniform vec3 ro,rd;uniform float push,t,wob,slack,bnd;`;
+      const vb=`vec3 transformed=position;vA=along;vAng=uv.y;{vec3 w=(modelMatrix*vec4(position,1.)).xyz;vec3 q=w-ro;vec3 c=q-rd*dot(q,rd);float d=length(c);vec3 dir=c/max(d,.0001);float k=exp(-d*d*bnd)*push;transformed+=(transpose(mat3(modelMatrix))*dir)*k;transformed.y+=sin(along*90.+t*2.2)*wob;}`;
       s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+vs).replace('#include <begin_vertex>',vb);
-      s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vA;varying float vAng;uniform float head,tail,gold,len;')
-        .replace('#include <color_fragment>',`if(vA>head||vA<tail)discard;float tw=fract(vA*len*${(o.twist||9).toFixed(1)}+vAng*2.);float st=smoothstep(0.,.12,tw)*smoothstep(1.,.88,tw);float w2=step(.5,fract(vA*len*${((o.twist||9)/2).toFixed(2)}+vAng));vec3 tc=mix(vec3(.95,.97,1.),vec3(.45,.68,.88),w2);tc*=mix(.45,1.,st);diffuseColor.rgb=mix(tc,vec3(1.,.64,.17)*mix(.5,1.,st),gold);`)
+      s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vA;varying float vAng;uniform float head,tail,gold,len,twi;')
+        .replace('#include <color_fragment>',`if(vA>head||vA<tail)discard;float tw=fract(vA*len*twi+vAng*2.);float st=smoothstep(0.,.12,tw)*smoothstep(1.,.88,tw);float w2=step(.5,fract(vA*len*twi*.5+vAng));vec3 tc=mix(vec3(.95,.97,1.),vec3(.45,.68,.88),w2);tc*=mix(.45,1.,st);diffuseColor.rgb=mix(tc,vec3(1.,.64,.17)*mix(.5,1.,st),gold);`)
         .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.72,.22,gold);').replace('#include <metalnessmap_fragment>','float metalnessFactor=gold;')
         .replace('#include <emissivemap_fragment>','totalEmissiveRadiance*=diffuseColor.rgb*2.;')};
     this.mesh=new THREE.Mesh(new THREE.BufferGeometry(),m);this.mesh.castShadow=o.shadow??true;this.mesh.receiveShadow=true;this.mesh.frustumCulled=false;this.set(pts)}

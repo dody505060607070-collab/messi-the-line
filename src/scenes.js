@@ -155,7 +155,7 @@ export function barca(X){
     const N=672,g=new THREE.InstancedBufferGeometry().copy(new THREE.IcosahedronGeometry(.036,X.low?1:2)),a=new Float32Array(N*3),b=new Float32Array(N*3),s=new Float32Array(N*2);let i=0;
     const cv=document.createElement('canvas');cv.width=300;cv.height=110;const q=cv.getContext('2d');q.font='900 118px "Anybody"';q.fontStretch='expanded';q.textAlign='center';q.textBaseline='middle';q.fillText('672',150,60,292);const id=q.getImageData(0,0,300,110).data,cand=[];for(let y=0;y<110;y++)for(let x=0;x<300;x++)if(id[(y*300+x)*4+3]>128)cand.push([x,y]);
     // blue-noise pick of 672 places inside the digits
-    const pick=[];let rad=6.2;while(pick.length<N){const c=cand[Math.random()*cand.length|0];let ok=1;for(const z of pick)if((z[0]-c[0])**2+(z[1]-c[1])**2<rad*rad){ok=0;break}if(ok)pick.push(c);else rad*=.99985}
+    const pick=[];let rad=6.2;while(pick.length<N){const c=cand[Math.random()*cand.length|0];let ok=1;for(const z of pick)if((z[0]-c[0])**2+(z[1]-c[1])**2<rad*rad){ok=0;break}if(ok)pick.push(c);else rad*=.9992}
     pick.sort((m,n)=>m[0]-n[0]);
     SEASONS.forEach(([_,n],k)=>{for(let j=0;j<n;j++,i++){const c=j%5,r=j/5|0;a.set([k*GAP-.18+c*.09,.045+r*.088,.35+(c%2)*.02],i*3);b.set([L+GAP*.35+(pick[i][0]-150)*.0178,1.55-(pick[i][1]-55)*.0178,.2+Math.random()*.06],i*3);s.set([Math.random(),k],i*2)}});
     g.setAttribute('a',new THREE.InstancedBufferAttribute(a,3));g.setAttribute('b',new THREE.InstancedBufferAttribute(b,3));g.setAttribute('s',new THREE.InstancedBufferAttribute(s,2));g.instanceCount=N;

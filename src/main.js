@@ -116,12 +116,13 @@ const sb=$('#sb');const setS=on=>{on?X.snd.start():X.snd.stop();sb.setAttribute(
 $('#top').onclick=()=>go('hero');$$('#tenb button').forEach((b,i)=>b.onclick=()=>{secs.find(s=>s.id==='hall').sc?.focusItem(i);X.snd.hit('bell',0,1,i)});
 
 /* ---- start */
-function begin(snd,to){root.classList.add('go');live=true;layout();size();if(snd)setS(true);lenis=calm?null:new Lenis({lerp:.095,wheelMultiplier:.95,autoRaf:false});if(to&&to!=='hero')go(to);else scrollTo(0,0);lastT=performance.now();X.snd.hit('kick');setTimeout(()=>{W?.terminate?.();W=null;$('#ld').remove()},1500);rest()}
+function begin(snd,to){root.classList.add('go');live=true;layout();size();if(snd)setS(true);lenis=calm?null:new Lenis({lerp:.095,wheelMultiplier:.95,autoRaf:false});if(to&&to!=='hero')go(to);else scrollTo(0,0);lastT=performance.now();X.snd.hit('kick');setTimeout(()=>{W?.terminate?.();W=null;$('#ld').remove()},1500)}
 $('#go').onclick=()=>begin(true);$('#go2').onclick=()=>begin(false);
-async function rest(){for(const s of secs)if(!s.ok){await new Promise(r=>setTimeout(r,140));await make(s)}root.dataset.all=1}
+let R1;function rest(){return R1??=all()}
+async function all(){for(const s of secs)if(!s.ok){await new Promise(r=>setTimeout(r,140));await make(s)}root.dataset.all=1}
 (async()=>{lang(li);if(!ok){root.classList.add('nogl','ready','go');step(1);clearInterval(lt);$('#ld').remove();return}
-  step(.06);await Promise.all([document.fonts.load('900 40px Anybody'),document.fonts.load('900 40px Alexandria','ميسي'),document.fonts.load('500 20px Archivo')]).catch(()=>{});step(.2);layout();
-  const sp=[.35,.6,.8];let k=0;const iv=setInterval(()=>step(Math.min(.86,prog+.012)),120);R.setSize(innerWidth,innerHeight,false);size();await make(secs[0]);clearInterval(iv);step(1);make(secs[1]);
+  step(.06);await Promise.all([document.fonts.load('900 40px Anybody'),document.fonts.load('500 20px Archivo')]).catch(()=>{});step(.2);layout();
+  const sp=[.35,.6,.8];let k=0;const iv=setInterval(()=>step(Math.min(.86,prog+.012)),120);R.setSize(innerWidth,innerHeight,false);size();await make(secs[0]);clearInterval(iv);step(1);rest();
   const at=store.get('at');if(at&&at!=='hero'&&NAMES[at]&&at!=='end'){const b=$('#go3');b.hidden=false;b.onclick=()=>begin(store.get('snd')==='1',at);const f=()=>b.textContent=t('resume',{x:NAMES[at][li]});f();redraw.push(f)}
   if(Q.has('s')){shownP=.99;const g=()=>{if(!root.classList.contains('ready'))return setTimeout(g,50);begin(false,null);const s=secs.find(q=>q.id===Q.get('s'));make(s).then(()=>{lenis?.scrollTo(s.top+s.run*(+Q.get('p')||0)+(+Q.get('d')||0)*innerHeight,{immediate:true,force:true})})};g()}
   requestAnimationFrame(tick)})();
