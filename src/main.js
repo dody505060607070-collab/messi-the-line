@@ -61,7 +61,9 @@ async function make(s){if(s.pr)return s.pr;const f=SC[s.id];if(!f)return;return 
   fitCam(c,innerWidth/innerHeight);const dummy={...io,cam:c.camera,moved:9,speed:0,hold:0,down:false,vx:0,vy:0};const h=X.hint,sa=X.snd;X.hint=()=>{};X.snd=mute;try{c.update(.5,.016,1,dummy)}catch(e){console.warn(s.id,e)}X.hint=h;X.snd=sa;
   await R.compileAsync(c.scene,c.camera).catch(()=>{});
   // upload textures and shadow programs now, one frame each, never while the scene is on screen
-  await idle();const tm=post.B;R.setRenderTarget(tm);const sz=tm.scissorTest;tm.scissorTest=true;tm.scissor.set(0,0,2,2);c.scene.traverse(o=>{if(o.isMesh){o._fc=o.frustumCulled;o.frustumCulled=false}});R.render(c.scene,c.camera);c.scene.traverse(o=>{if(o.isMesh&&'_fc' in o)o.frustumCulled=o._fc});tm.scissorTest=sz;R.setRenderTarget(null);
+  // three moments, everything visible: a scene hides things until they are due, and those must be uploaded too
+  for(const p of[.02,.98,.5]){await idle();const h=X.hint,sa=X.snd,dr=X.say;X.hint=X.say=()=>{};X.snd=mute;try{c.update(p,.016,1,dummy)}catch(e){console.warn(s.id,e)}X.hint=h;X.snd=sa;X.say=dr;
+    const tm=post.B,sz=tm.scissorTest;R.setRenderTarget(tm);tm.scissorTest=true;tm.scissor.set(0,0,2,2);c.scene.traverse(o=>{o._v=o.visible;o.visible=true;o._fc=o.frustumCulled;o.frustumCulled=false});R.render(c.scene,c.camera);c.scene.traverse(o=>{if('_v' in o){o.visible=o._v;o.frustumCulled=o._fc}});tm.scissorTest=sz;R.setRenderTarget(null)}
   if(c.word)redraw.push(()=>c.word.redraw?.());s.sc=c;s.ok=1;if(live)c.resize?.(innerWidth/innerHeight)})()}
 const mute={hit(){},amt(){},say(){}};const idle=()=>new Promise(r=>(window.requestIdleCallback||(f=>setTimeout(f,30)))(()=>r(),{timeout:400}));
 

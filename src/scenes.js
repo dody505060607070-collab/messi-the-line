@@ -31,7 +31,7 @@ export function hero(X){
     const P=[[-7,.02,-.4],[-4,.016,.55],[-2.2,.016,.1],[-1.1,.016,.72],[-.2,.016,.62],[.12,.018,.16],[-.02,.03,-.16],[-.3,.05,-.2],[-.36,.075,.06],[-.18,.05,.3],[-.42,.02,.36],[-.66,.02,.2],[-.6,.03,-.02],[-.46,.05,.0]].map(a=>v3(...a));
     th=new Thread(P,{r:.0085,seg:X.low?260:620,twist:26,env:.8,bend:30});S.add(th.mesh);o.thread=th;
   };
-  o.resize=a=>{asp=a;bd?.fit(a);const s=Math.min(1,a*(a<.8?.78:1.02));wd?.scale.setScalar(s)};
+  o.resize=a=>{asp=a;bd?.fit(a);const s=Math.min(1,a*(a<.8?.72:1.02));wd?.scale.setScalar(s)};
   o.click=io=>{const h=man.hit(io.ndc,K);const q=h||v3(io.ndc.x*.8,1.2,0);man.ripple(q);X.snd.hit('gold',q.x)};
   o.update=(p,dt,t,io)=>{
     const f=fit(asp,.62),a=ss(.02,.42,p),z=ss(.46,1,p);
