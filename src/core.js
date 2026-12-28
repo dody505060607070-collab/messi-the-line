@@ -78,7 +78,11 @@ export function makeEnv(r,{top,mid,low,panels=[]}){
 }
 
 const TL=new THREE.TextureLoader();
-export const img=(n,big)=>new Promise((ok,no)=>TL.load(`i/${n}${big}.webp`,t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;ok(t)},undefined,()=>no(new Error('image '+n))));
+// decoded off the main thread, handed to the card already unpacked
+export const img=async(n,big)=>{const u=`i/${n}${big}.webp`;let t;
+  try{const r=await fetch(u);if(!r.ok)throw 0;t=new THREE.Texture(await createImageBitmap(await r.blob(),{imageOrientation:'flipY',premultiplyAlpha:'none',colorSpaceConversion:'none'}));t.flipY=false;t.needsUpdate=true}
+  catch{t=await TL.loadAsync(u)}
+  t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t};
 
 // a photograph hung far behind the set, horizon matched to the camera height
 export function backdrop(tex,{dist=60,fov=30,horizon=.56,camY=1.25,scale=1.35,gain=1,x=0}){
