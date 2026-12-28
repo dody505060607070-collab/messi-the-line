@@ -365,7 +365,7 @@ export function numbers(X){
 export function last(X){
   const S=new THREE.Scene(),K=cam(30),o={id:'last',scene:S,camera:K,bg:0x0a1524,focus:12,aperture:.3,grade:{exp:1.08,sat:.95,con:1.07,bloom:.18,tint:[.97,1,1.05],lift:[.008,.014,.028],vig:1.1,ca:.04}};
   let man,th,bd,gr,asp=1,mi,cf,sp=[],gold=0,R=4.6,b;
-  o.init=async()=>{const [t,gt,m]=await Promise.all([img('confetti',X.big),X.grass(),Man.load('sky',{env:.6,touch:1,photo:['p-sky','p-goldsky'],big:X.big,gain:.95,tint:'#dfeaff'})]);man=m;S.add(man.group);S.environment=X.env('night');S.fog=new THREE.Fog('#16283d',14,60);
+  o.init=async()=>{const [t,gt,m]=await Promise.all([img('confetti',X.big),X.grass(),Man.load('sky',{env:.6,touch:1,full:1,photo:['p-sky','p-goldsky'],big:X.big,gain:.95,tint:'#dfeaff'})]);man=m;S.add(man.group);S.environment=X.env('night');S.fog=new THREE.Fog('#16283d',14,60);
     bd=backdrop(t,{dist:70,fov:30,horizon:.487,camY:1.2,scale:2.1,gain:.8});S.add(bd);
     S.add(pitch(gt,{f0:16,f1:40,size:110,tint:'#93b392'}));gr=grass(X.low?7000:30000,4.4,{a:'#17391f',b:'#6c9a4c',env:.55});S.add(gr);
     const n=X.low?500:2200,q=new THREE.InstancedMesh(new THREE.PlaneGeometry(.05,.085),new THREE.MeshStandardMaterial({side:THREE.DoubleSide,roughness:.7}),n),M=new THREE.Matrix4(),Q=new THREE.Quaternion(),e=new THREE.Euler();for(let i=0;i<n;i++){const a=Math.random()*TAU,r=Math.sqrt(Math.random())*13;e.set(-Math.PI/2+(Math.random()-.5)*.9,(Math.random()-.5)*.8,Math.random()*TAU);M.compose(v3(Math.cos(a)*r,.028+Math.random()*.02,Math.sin(a)*r),Q.setFromEuler(e),v3(1,1,1));q.setMatrixAt(i,M);q.setColorAt(i,col(Math.random()<.5?'#74ACDF':'#f1f5fa'))}q.receiveShadow=true;S.add(q);

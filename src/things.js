@@ -19,7 +19,7 @@ const NB=40;
 const PPM={'p-sky':[806,1509],'p-lift':[714,1513],'p-bar':[879,1514],'p-navy':[879,1514],'p-bow':[900,1514]}; // pixels per metre, and where the boots end
 // his statue. cloth and skin by default; liquid gold wherever `touch` has been
 export class Man{
-  static async load(name,o={}){const[g,p,...T]=await Promise.all([load(name),o.touch?load(name+'.p'):null,...(o.photo||[]).map(n=>n&&img(n,o.big??''))]);const m=new Man(g,p,o);if(T.length)m.wear(o.photo[0],T,o);return m}
+  static async load(name,o={}){const[g,p,...T]=await Promise.all([load(name+(o.full?'':'.s')),o.touch?load(name+'.p'):null,...(o.photo||[]).map(n=>n&&img(n,o.big??''))]);const m=new Man(g,p,o);if(T.length)m.wear(o.photo[0],T,o);return m}
   constructor(g,p,o){
     const m=firstMesh(g),geo=m.geometry;geo.applyMatrix4(m.matrixWorld);
     if(geo.attributes.color){geo.setAttribute('dat',geo.attributes.color);geo.deleteAttribute('color')}
