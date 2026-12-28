@@ -143,4 +143,4 @@ footer{position:relative;z-index:3;background:var(--n)}.fl{display:grid;grid-tem
 [data-s=face] .h-f{inset-inline-start:var(--m);bottom:calc(15vh + 5.6em * .3);font-size:clamp(3.6rem,min(12vw,24vh),15rem)}[data-s=face] .h-f i{color:var(--g)}.t-f{inset-inline-start:var(--m);bottom:15vh;max-width:24ch}.s-f{inset-inline-start:var(--m);bottom:8.5vh;opacity:.8}
 @media(max-width:760px){[data-s=face] .h-f{bottom:calc(18vh + 4.4rem)}.t-f{bottom:15vh}.s-f{bottom:9vh}[data-s=face] .c{text-shadow:0 1px 18px #04070d,0 0 40px #04070d}}
 /* the first paragraph under a headline clears its descenders on short, wide windows */
-.t-tl{margin-top:3.6vh}
+.pin>.t-tl{padding-top:2.6vh}
