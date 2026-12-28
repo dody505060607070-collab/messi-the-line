@@ -108,7 +108,7 @@ export class Thread{
 // real blades near the camera, pushed by the wind, the cursor and whatever stands on them
 export function grass(n,R,o={}){
   const g=new THREE.InstancedBufferGeometry(),h=1;g.setAttribute('position',new THREE.BufferAttribute(new Float32Array([-.5,0,0,.5,0,0,-.36,.5,0,.36,.5,0,0,1,0]),3));g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array([0,1,0,0,1,0,0,1,0,0,1,0,0,1,0]),3));g.setIndex([0,1,2,2,1,3,2,3,4]);
-  const p=new Float32Array(n*4),q=new Float32Array(n*2);for(let i=0;i<n;i++){const a=Math.random()*6.283,r=Math.sqrt(Math.random())*R;p.set([Math.cos(a)*r*(o.sx||1)+(o.x||0),Math.sin(a)*r*(o.sz||1)+(o.z||0),Math.random()*6.283,.6+Math.random()*.8],i*4);q.set([Math.random(),Math.random()],i*2)}
+  const p=new Float32Array(n*4),q=new Float32Array(n*2);for(let i=0;i<n;i++){const a=Math.random()*6.283,q_=Math.pow(Math.random(),.62),r=q_*R;p.set([Math.cos(a)*r*(o.sx||1)+(o.x||0),Math.sin(a)*r*(o.sz||1)+(o.z||0),Math.random()*6.283,(.6+Math.random()*.8)*(1-.85*q_**5)],i*4);q.set([Math.random(),Math.random()],i*2)}
   g.setAttribute('ip',new THREE.InstancedBufferAttribute(p,4));g.setAttribute('iq',new THREE.InstancedBufferAttribute(q,2));g.instanceCount=n;g.boundingSphere=new THREE.Sphere(new THREE.Vector3(o.x||0,0,o.z||0),R*2);
   const u={t:U(0),hgt:U(o.h||.030),wid:U(o.w||.0072),mp:U(new THREE.Vector3(0,-9,0)),bp:U(new THREE.Vector3(0,-9,0)),ca:U(col(o.a||'#1f4a22')),cb:U(col(o.b||'#86b24a')),wind:U(.25),fall:U(R)};
   const m=new THREE.MeshStandardMaterial({roughness:.62,side:THREE.DoubleSide,envMapIntensity:o.env??.7});

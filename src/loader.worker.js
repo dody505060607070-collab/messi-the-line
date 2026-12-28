@@ -27,11 +27,11 @@ void main(){vec2 u=(gl_FragCoord.xy-.5*r)/r.y;float nar=clamp(r.y/r.x-.9,0.,1.);
   if(a.x>0.&&a.x<1.&&a.y>0.&&a.y<1.){float s0=texture(n,vec2(a.x,1.-a.y)).r;gr=mix(gr,vec3(.90,.94,.98),s0*er*.95);}
   // shadow of the ball
   vec3 l2=p-bc;float b2=dot(l2,L),c2=dot(l2,l2)-R*R;float sh=smoothstep(-.010,.016,c2-b2*b2);sh=b2<0.?sh:1.;float ao=1.-.75*exp(-dot(p.xz,p.xz)*70.);gr*=mix(.24,1.,sh)*ao;
-  float sp=exp(-dot(p.xz*vec2(.55,.32),p.xz*vec2(.55,.32))*.9);gr*=.36+1.25*sp;col=mix(gr,sky,smoothstep(1.8,8.,z));}
+  float sp=exp(-dot(p.xz*vec2(.55,.32),p.xz*vec2(.55,.32))*.9);gr*=.30+1.5*sp;col=mix(gr,sky,smoothstep(mix(1.6,4.6,e),mix(8.,17.,e),z));}
  {vec3 oc=ro-bc;float b=dot(oc,rd),q2=dot(oc,oc)-R*R,D=b*b-q2;float aa=smoothstep(0.,.0012,D);if(D>0.){float z=-b-sqrt(D);vec3 N=normalize(oc+rd*z);float an=d/R;vec3 O=vec3(N.x,cos(an)*N.y+sin(an)*N.z,-sin(an)*N.y+cos(an)*N.z);O=vec3(.8*O.x+.6*O.y,-.6*O.x+.8*O.y,O.z);
   float m1=9.,m2=9.;int id=0;for(int i=0;i<32;i++){float g=dot(O,c[i].xyz);if(g<.3)continue;float f=c[i].w/g;if(f<m1){m2=m1;m1=f;id=i;}else if(f<m2)m2=f;}float se=smoothstep(.0,.018,m2-m1);vec3 pc=(id<12?vec3(.30,.56,.80):vec3(.90,.92,.94))*(.9+.14*v(O.xy*60.+O.z*40.));pc=mix(vec3(.05,.07,.11),pc,se);
   float df=max(dot(N,L),0.),rm=pow(1.-max(dot(N,-rd),0.),3.),sk=.5+.5*N.y;vec3 hv=normalize(L-rd);vec3 bcx=pc*(df*1.5+sk*vec3(.10,.15,.22)+(1.-sk)*vec3(.03,.07,.03))+rm*vec3(.4,.6,.85)*.8+pow(max(dot(N,hv),0.),70.)*.8;col=mix(col,bcx,aa);}}
- col*=1.-dot(u,u)*.55;col=col*1.25/(1.+col*.55);col=pow(col,vec3(1./2.2));col+=(h(gl_FragCoord.xy+fract(t)*91.)-.5)*.045;o=vec4(col,1.);}`;
+ col*=1.-dot(u,u)*.62;col=col*1.3/(1.+col*.45);col=mix(vec3(dot(col,vec3(.33))),col,1.12);col=col*col*(3.-2.*min(col,1.))*.35+col*.65;col=pow(col,vec3(1./2.2));col+=(h(gl_FragCoord.xy+fract(t)*91.)-.5)*.045;o=vec4(col,1.);}`;
 function paint(s){tg.fillStyle='#000';tg.fillRect(0,0,1024,512);tg.fillStyle='#fff';tg.textAlign='center';tg.textBaseline='middle';tg.font=`900 420px Anybody, "Arial Black", sans-serif`;try{tg.fontStretch='ultra-expanded'}catch{}const m=tg.measureText(s).width,k=Math.min(done?9:1.25,980/m);tg.save();tg.translate(512,280);tg.scale(k,done?1.05:1.1);tg.fillText(s,0,0);tg.restore();gl.bindTexture(gl.TEXTURE_2D,tx);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,tc)}
 function frame(){if(!run)return;const now=performance.now(),D=Math.min(.05,(now-last)/1000);last=now;const v=done?0:1.15+p*.6;sp+=(v-sp)*(1-Math.exp(-D*(done?1.7:3)));dist+=sp*D;end+=((done?1:0)-end)*(1-Math.exp(-D*1.6));for(const i of[0,1])sm[i]+=(ptr[i]-sm[i])*(1-Math.exp(-D*4));
   const n=done&&end>.35?name:String(Math.floor(p*100));if(n!==shown){shown=n;paint(n)}

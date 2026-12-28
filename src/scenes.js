@@ -12,13 +12,13 @@ const word=(t,o={})=>textTex((g,w,h)=>{g.fillStyle=o.color||'#fff';g.font=`${o.w
 
 /* ---------------------------------------------------------------- hero */
 export function hero(X){
-  const S=new THREE.Scene(),K=cam(30),o={id:'hero',scene:S,camera:K,focus:6.4,aperture:.7,grade:{exp:1.08,sat:1.0,con:1.07,bloom:.15,tint:[.99,1,1.03],lift:[.008,.014,.028],vig:1.05,ca:.05}};
+  const S=new THREE.Scene(),K=cam(30),o={id:'hero',scene:S,camera:K,focus:6.4,aperture:.4,grade:{exp:1.08,sat:1.0,con:1.07,bloom:.15,tint:[.99,1,1.03],lift:[.008,.014,.028],vig:1.05,ca:.05}};
   let man,th,b,gr,mi,wd,bd,dust,fill=0,idle=0,mp=v3(0,-9,0),asp=1;const tmp=v3();
   o.init=async()=>{
     const [st,gt,m]=await Promise.all([img('stadium',X.big),X.grass(),Man.load('sky',{touch:1,env:.62})]);man=m;S.add(m.group);o.man=man;
     S.environment=X.env('night');S.fog=new THREE.Fog('#16283d',9,46);
     bd=backdrop(st,{dist:60,fov:30,horizon:.612,camY:1.2,scale:1.5,gain:.92});S.add(bd);
-    S.add(pitch(gt,{f0:7,f1:19,tint:'#6d8f7a',line:CHALK('vXZ.y+.62-sin(vXZ.x*.18)*.12')}));
+    S.add(pitch(gt,{f0:7,f1:19,tint:'#93b392',line:CHALK('vXZ.y+.62-sin(vXZ.x*.18)*.12')}));
     gr=grass(X.low?14000:84000,3.6,{sz:.9,z:.6,a:'#17391f',b:'#6c9a4c',env:.55,line:CHALK('vXZ.y+.62-sin(vXZ.x*.18)*.12')});S.add(gr);
     b=ball();b.position.set(-.42,BR,.12);S.add(b);gr.u.bp.value.set(-.42,0,.12);
     S.add(key('#dbe9ff',4.4,[-4.2,6.2,-7.5],1),key('#cfe0fb',3.0,[6.5,5.6,-6.5]),key('#d5e2f2',1.55,[-2.5,3.2,7]),key('#8fb8ea',.5,[5,2,5]));
@@ -31,12 +31,12 @@ export function hero(X){
     const P=[[-7,.02,-.4],[-4,.016,.55],[-2.2,.016,.1],[-1.1,.016,.72],[-.2,.016,.62],[.12,.018,.16],[-.02,.03,-.16],[-.3,.05,-.2],[-.36,.075,.06],[-.18,.05,.3],[-.42,.02,.36],[-.66,.02,.2],[-.6,.03,-.02],[-.46,.05,.0]].map(a=>v3(...a));
     th=new Thread(P,{r:.0085,seg:X.low?260:620,twist:26,env:.8,bend:30});S.add(th.mesh);o.thread=th;
   };
-  o.resize=a=>{asp=a;const s=Math.min(1,a*1.02);wd?.scale.setScalar(s)};
+  o.resize=a=>{asp=a;bd?.fit(a);const s=Math.min(1,a*1.02);wd?.scale.setScalar(s)};
   o.click=io=>{const h=man.hit(io.ndc,K);const q=h||v3(io.ndc.x*.8,1.2,0);man.ripple(q);X.snd.hit('gold',q.x)};
   o.update=(p,dt,t,io)=>{
     const f=fit(asp,.62),a=ss(.02,.42,p),z=ss(.46,1,p);
     const cx=lerp(lerp(.0,.34,a),-.5,z)+io.sx*.34*(1-z*.5),cy=lerp(lerp(1.18,1.92,a),.30,z)+io.sy*.12,cz=lerp(lerp(6.5*f,3.7*f,a),2.1*Math.sqrt(f),z);
-    K.position.set(cx,cy,cz);K.lookAt(lerp(lerp(0,.02,a),-.4,z),lerp(lerp(1.13,1.82,a),.16,z),0);o.focus=K.position.distanceTo(tmp.set(z>.5?-.42:0,z>.5?.1:1.2,0));o.aperture=lerp(.7,1.5,Math.max(a,z));
+    K.position.set(cx,cy,cz);K.lookAt(lerp(lerp(0,.02,a),-.4,z),lerp(lerp(1.13,1.82,a),.16,z),0);o.focus=K.position.distanceTo(tmp.set(z>.5?-.42:0,z>.5?.1:1.2,0));o.aperture=lerp(.4,1.4,Math.max(a,z));
     // touch: gold follows the pointer; with no pointer yet, a slow hand of light does it alone
     idle=io.moved<3||io.touch&&!io.down?idle+dt:0;let n=io.ndc;
     if(idle>1.6&&p<.6){n=o._n||(o._n=new THREE.Vector2());const q=v3(Math.sin(t*.83)*.26+Math.sin(t*.31)*.1,1.15+Math.sin(t*.47)*.72,.0).project(K);n.set(q.x,q.y)}
@@ -64,7 +64,7 @@ export function rosario(X){
     dust=motes(X.low?160:620,[14,5,14],{size:.02,col:0xffc58a,op:.42,fall:.02});dust.position.set(0,2.2,-5);S.add(dust);
     th=new Thread([[-7.5,.02,-8.6],[-5.2,.02,-7.0],[-3.6,.02,-7.9],[-2.4,.02,-6.3],[-1.5,.02,-6.0],[-.6,.02,-6.6],[.6,.02,-5.8],[1.7,.02,-6.3],[2.4,.02,-5.1],[1.9,.02,-3.9],[2.4,.02,-2.6],[2.0,.02,-1.0]].map(a=>v3(...a)),{r:.011,twist:16,bend:6,env:.9});S.add(th.mesh);
   };
-  o.resize=a=>{asp=a};
+  o.resize=a=>{asp=a;bd?.fit(a,4)};
   o.click=()=>{vy=3.1;X.snd.hit('kick',-.4)};
   o.update=(p,dt,t,io)=>{
     const f=fit(asp,1.0);K.position.set(io.sx*.35,1.4+io.sy*.1,lerp(.3,-.5,p)*1);K.fov=lerp(40,36,p)*Math.min(1.25,f);K.updateProjectionMatrix();K.lookAt(lerp(.1,-.25,p)+(asp<.8?-1.6:0),lerp(.35,.1,p),-20);bd.position.x=-io.sx*1.2;
@@ -228,7 +228,7 @@ export function losses(X){
     S.add(pitch(gt,{f0:5,f1:16,tint:'#46505a',env:.8}));gr=grass(X.low?6000:26000,3.2,{a:'#1b221f',b:'#5b665f',env:.8});S.add(gr);
     [[-6.2,5.4,-9],[-2.3,6.4,-12],[2.4,6.4,-12],[6.4,5.4,-9]].forEach((q,i)=>{const g=new THREE.Group();for(let a=0;a<4;a++)for(let b=0;b<3;b++){const c=new THREE.Mesh(new THREE.CircleGeometry(.13,16),new THREE.MeshBasicMaterial({color:0xffffff,fog:false}));c.position.set((a-1.5)*.36,(b-1)*.36,0);g.add(c)}g.position.set(...q);g.lookAt(0,1,3);
       const l=new THREE.SpotLight('#dfeaf7',120,30,.62,.7,1.7);l.position.set(...q);l.target.position.set(0,.8,0);if(i==1||i==2){l.castShadow=true;l.shadow.mapSize.set(1024,1024);l.shadow.bias=-.0006;l.shadow.normalBias=.02}
-      const cone=new THREE.Mesh(new THREE.ConeGeometry(2.6,13,32,1,true),new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{o:U(1)},vertexShader:'varying vec2 v;varying vec3 n;void main(){v=uv;n=normalMatrix*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 v;varying vec3 n;uniform float o;void main(){float f=pow(abs(normalize(n).z),2.4);gl_FragColor=vec4(vec3(.8,.9,1.)*f*pow(v.y,2.6)*.20*o,1.);}'}));
+      const cone=new THREE.Mesh(new THREE.ConeGeometry(2.6,13,32,1,true),new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{o:U(1)},vertexShader:'varying vec2 v;varying vec3 n;void main(){v=uv;n=normalMatrix*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 v;varying vec3 n;uniform float o;void main(){float f=pow(abs(normalize(n).z),2.4);gl_FragColor=vec4(vec3(.8,.9,1.)*f*pow(max(0.,v.y),2.6)*.20*o,1.);}'}));
       cone.position.copy(l.position).lerp(v3(0,.5,0),.46);cone.quaternion.setFromUnitVectors(v3(0,1,0),l.position.clone().normalize());S.add(g,l,l.target,cone);lamps.push({g,l,cone,on:1})});
     S.add(key('#93a9c4',.28,[1,3,6]));
     rain=motes(X.low?500:1700,[9,8,9],{size:.10,col:0xc4d6ea,op:.34,mode:1,fall:1.05});rain.position.y=3.6;S.add(rain);
@@ -279,10 +279,10 @@ export function lusail(X){
     mi=mist(3,{z0:-20,z1:-6,y:-.2,w:34,h:5,col:0xffcf8a,op:.22});S.add(mi);
     th=new Thread([[-6,.02,1.5],[-3,.02,.6],[-1.4,.02,1.0],[-.1,.03,.55],[.55,.04,.35],[1.02,.2,-.05],[.80,.42,-.33],[.55,.60,-.05],[.80,.79,.07]].map(a=>v3(...a)),{r:.010,twist:20,gold:1,env:1.3,bend:16});S.add(th.mesh);
   };
-  o.resize=a=>{asp=a};
+  o.resize=a=>{asp=a;if(ext){ext.fit(a,9);o._s=ext.scale.x}};
   o.click=io=>{bu.w.value=Math.atan2(-1,io.ndc.x*1.4);o._w=1;X.snd.hit('roar',io.ndc.x*.5)};
   o.update=(p,dt,t,io)=>{
-    const f=fit(asp,.72),e=ss(.10,.27,p),out=ss(.86,1,p);ext.material.opacity=1-e;ext.visible=e<.999;ext.scale.setScalar(1+ss(0,.27,p)*2.2);
+    const f=fit(asp,.72),e=ss(.10,.27,p),out=ss(.86,1,p);ext.material.opacity=1-e;ext.visible=e<.999;ext.scale.setScalar((o._s||1)*(1+ss(0,.27,p)*2.2));
     // hold to lift. scrolling through lifts it too, so nobody is locked out
     const want=io.hold>.12&&p>.2&&p<.95?1:0;if(want)lift=Math.min(1,lift+dt*.72);else if(!done)lift=Math.max(0,lift-dt*.5);if(p>.74)lift=Math.min(1,lift+dt*.9);if(p<.16){lift=0;done=0;u.t.value=-1}
     if(lift>=1&&!done){done=1;X.snd.hit('roar');X.snd.hit('peak');u.t.value=0;X.flash()}
@@ -327,7 +327,7 @@ export function hall(X){
     S.add(key('#dbe8ff',1.6,[2,7,5],1,5),key('#ffd79a',1.7,[-6,3,2]),key('#7fa8e6',1.2,[6,2,-4]));spot=new THREE.PointLight('#ffe7bd',0,5,1.6);S.add(spot);
     dust=motes(X.low?80:260,[12,7,6],{size:.014,col:0xcfe0ff,op:.35,fall:.01});dust.position.y=2;S.add(dust);
     th=new Thread(Array.from({length:26},(_,i)=>{const k=i/25;return v3(lerp(-7,7,k),.2+Math.sin(k*15)*.5,-1.3+Math.cos(k*11)*.4)}),{r:.013,twist:12,bend:4,seg:500});S.add(th.mesh)};
-  o.resize=a=>{asp=a;const c=a>1.1?5:a>.62?3:2,r=Math.ceil(10/c);o.rows=r;it.forEach((q,i)=>{const x=i%c,y=i/c|0,last=y===r-1&&10%c?(c-10%c)/2:0;q.g.position.set((x-(c-1)/2+last)*1.42*(X.rtl?-1:1),(r-1-y)*1.32-.25,0)});o.cy=((r-1)*1.32+.75)/2-.05;o.cz=Math.max((r*1.32+1.1)/2/Math.tan(15*Math.PI/180),(c*1.42+.5)/2/Math.tan(15*Math.PI/180)/a)};
+  o.resize=a=>{asp=a;bd?.fit(a,14);const c=a>1.1?5:a>.62?3:2,r=Math.ceil(10/c);o.rows=r;it.forEach((q,i)=>{const x=i%c,y=i/c|0,last=y===r-1&&10%c?(c-10%c)/2:0;q.g.position.set((x-(c-1)/2+last)*1.42*(X.rtl?-1:1),(r-1-y)*1.32-.25,0)});o.cy=((r-1)*1.32+.75)/2-.05;o.cz=Math.max((r*1.32+1.1)/2/Math.tan(15*Math.PI/180),(c*1.42+.5)/2/Math.tan(15*Math.PI/180)/a)};
   const find=io=>{pick.setFromCamera(io.ndc,K);const h=pick.intersectObjects(it.map(q=>q.hit))[0];return h?h.object.userData.i:-1};
   o.click=io=>{const i=find(io);if(i>=0){it[i].v+=9;sel=i;X.hall(i);X.snd.hit('bell',(it[i].g.position.x)*.2,1,i)}};
   o.focusItem=i=>{sel=i;X.hall(i)};
@@ -359,13 +359,13 @@ export function last(X){
   let man,th,bd,gr,asp=1,mi,cf,sp=[],gold=0,R=4.6,b;
   o.init=async()=>{const [t,gt,m]=await Promise.all([img('confetti',X.big),X.grass(),Man.load('sky',{env:.6,touch:1})]);man=m;S.add(man.group);S.environment=X.env('night');S.fog=new THREE.Fog('#16283d',14,60);
     bd=backdrop(t,{dist:70,fov:30,horizon:.487,camY:1.2,scale:2.1,gain:.8});S.add(bd);
-    S.add(pitch(gt,{f0:16,f1:40,size:110,tint:'#6d8f7a'}));gr=grass(X.low?7000:30000,4.4,{a:'#17391f',b:'#6c9a4c',env:.55});S.add(gr);
+    S.add(pitch(gt,{f0:16,f1:40,size:110,tint:'#93b392'}));gr=grass(X.low?7000:30000,4.4,{a:'#17391f',b:'#6c9a4c',env:.55});S.add(gr);
     const n=X.low?500:2200,q=new THREE.InstancedMesh(new THREE.PlaneGeometry(.05,.085),new THREE.MeshStandardMaterial({side:THREE.DoubleSide,roughness:.7}),n),M=new THREE.Matrix4(),Q=new THREE.Quaternion(),e=new THREE.Euler();for(let i=0;i<n;i++){const a=Math.random()*TAU,r=Math.sqrt(Math.random())*13;e.set(-Math.PI/2+(Math.random()-.5)*.9,(Math.random()-.5)*.8,Math.random()*TAU);M.compose(v3(Math.cos(a)*r,.028+Math.random()*.02,Math.sin(a)*r),Q.setFromEuler(e),v3(1,1,1));q.setMatrixAt(i,M);q.setColorAt(i,col(Math.random()<.5?'#74ACDF':'#f1f5fa'))}q.receiveShadow=true;S.add(q);
     S.add(key('#dbe9ff',4.2,[-4.2,6.2,-7.5],1,3),key('#cfe0fb',2.8,[6.5,5.6,-6.5]),key('#d5e2f2',1.5,[-2.5,3.2,7]));
     // the whole line, closing on the centre circle
     const P=[];P.push(v3(-16,.02,9),v3(-12,.02,5),v3(-8.4,.02,5.2));for(let i=0;i<=72;i++){const a=Math.PI*.78+i/72*TAU;P.push(v3(Math.cos(a)*R,.03,Math.sin(a)*R))}
     th=new Thread(P,{r:.022,seg:1100,twist:9,bend:3,env:1});S.add(th.mesh);b=ball();b.position.y=BR;S.add(b);mi=mist(3,{z0:-18,z1:-6,y:-.3,w:30,h:4,op:.28});S.add(mi)};
-  o.resize=a=>{asp=a};o.click=io=>{const h=man.hit(io.ndc,K);man.ripple(h||v3(0,1.1,0));X.snd.hit('gold')};
+  o.resize=a=>{asp=a;bd?.fit(a,12)};o.click=io=>{const h=man.hit(io.ndc,K);man.ripple(h||v3(0,1.1,0));X.snd.hit('gold')};
   o.update=(p,dt,t,io)=>{const f=fit(asp,1.0),a=ss(.05,.5,p),z=ss(.55,1,p);K.position.set(io.sx*.6,lerp(lerp(1.1,2.2,a),15.5*f,z)+io.sy*.2,lerp(lerp(7.4,9.6,a)*f,5.2,z));K.lookAt(asp>1?lerp(lerp(1.6,.9,a),0,z):0,lerp(1.15,0,z),lerp(0,-.4,z));o.focus=K.position.length();
     const h=ss(.42,.96,p);th.u.head.value=lerp(.14,1.0,h);const q=th.curve.getPointAt(clamp(lerp(.14,1,h),0,1));b.position.set(q.x,BR,q.z);b.rotation.x-=dt;gold=h>.995?Math.min(1,gold+dt*.8):Math.max(0,gold-dt);th.u.gold.value=gold;if(h>.995&&!o._c){o._c=1;X.snd.hit('close')}if(h<.9)o._c=0;
     man.u.uFill.value=damp(man.u.uFill.value,io.hold>.2?1.1:-.15,1.4,dt);const hh=man.hit(io.ndc,K);if(hh&&io.speed>.002)man.touch(hh);man.tick(dt,t,.2);mi.tick(t);gr.tick(t,null);th.tick(dt,t,io,.4)};return o}

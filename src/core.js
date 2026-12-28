@@ -30,7 +30,7 @@ export class Post{
       if(e<0.){vec2 u=v;u.y-=max(0.,1.-cut)*.32;o=vec4(texture2D(tA,u).rgb,coc(dA,u,fA));o.rgb*=mix(1.,.55,clamp((1.-cut)*1.1,0.,1.));}
       else{vec2 u=v;u.y+=cut*.32;o=vec4(texture2D(tB,u).rgb,coc(dB,u,fB));}
       if(cut<1.02&&cut>-.02){float w=.0032;float k=smoothstep(w,w*.35,abs(e));float g=n2(vec2(v.x*asp*900.,y*900.))*.6+fbm(vec2(v.x*asp*60.,y*90.))*.7;k*=smoothstep(.38,.62,g);o.rgb=mix(o.rgb,vec3(.93,.95,.97),k);o.a*=1.-k;}
-      gl_FragColor=o;}`,{tA:U(),tB:U(),dA:U(),dB:U(),cut:U(2),asp:U(1),time:U(0),px:U(1),fA:U(new THREE.Vector4(.1,100,5,0)),fB:U(new THREE.Vector4(.1,100,5,0))});
+      gl_FragColor=clamp(o,0.,60.);}`,{tA:U(),tB:U(),dA:U(),dB:U(),cut:U(2),asp:U(1),time:U(0),px:U(1),fA:U(new THREE.Vector4(.1,100,5,0)),fB:U(new THREE.Vector4(.1,100,5,0))});
     this.down=pass(`varying vec2 v;uniform sampler2D t;uniform vec2 p;void main(){vec4 s=texture2D(t,v)*4.;s+=texture2D(t,v+p*vec2(-1,-1));s+=texture2D(t,v+p*vec2(1,-1));s+=texture2D(t,v+p*vec2(-1,1));s+=texture2D(t,v+p*vec2(1,1));gl_FragColor=min(s/8.,vec4(40.));}`,{t:U(),p:U(new THREE.Vector2())});
     this.up=pass(`varying vec2 v;uniform sampler2D t,b;uniform vec2 p;void main(){vec4 s=vec4(0);for(int i=-1;i<2;i++)for(int j=-1;j<2;j++){float w=(2.-abs(float(i)))*(2.-abs(float(j)));s+=texture2D(t,v+p*vec2(i,j))*w;}gl_FragColor=mix(texture2D(b,v),s/16.,.62);}`,{t:U(),b:U(),p:U(new THREE.Vector2())});
     this.fin=pass(`varying vec2 v;uniform sampler2D t,b1,bl;uniform vec2 vel,res;uniform float time,cut,gold;
@@ -84,7 +84,9 @@ export const img=(n,big)=>new Promise((ok,no)=>TL.load(`i/${n}${big}.webp`,t=>{t
 export function backdrop(tex,{dist=60,fov=30,horizon=.56,camY=1.25,scale=1.35,gain=1,x=0}){
   const H=2*dist*Math.tan(fov*Math.PI/360)*scale,W=H*1.5;
   const m=new THREE.Mesh(new THREE.PlaneGeometry(W,H),new THREE.MeshBasicMaterial({map:tex,color:new THREE.Color(gain,gain,gain),fog:false,depthWrite:false}));
-  m.position.set(x,camY+H*(horizon-.5),-dist);m.renderOrder=-10;m.userData={W,H};return m;
+  m.position.set(x,camY+H*(horizon-.5),-dist);m.renderOrder=-10;
+  // wide screens see further to the sides: grow the photograph, keep its horizon where it was
+  m.fit=(asp,back=10)=>{const k=Math.max(1,2*(dist+back)*Math.tan(fov*Math.PI/360)*asp*1.12/W);m.scale.setScalar(k);m.position.y=camY+H*k*(horizon-.5)};return m;
 }
 
 export function textTex(draw,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;t.redraw=()=>{const g=c.getContext('2d');g.clearRect(0,0,w,h);draw(g,w,h);t.needsUpdate=true};t.redraw();return t}
@@ -92,7 +94,7 @@ export function textTex(draw,w,h){const c=document.createElement('canvas');c.wid
 // drifting mist cards
 export function mist(n,{w=16,h=5,z0=-12,z1=-1,y=.6,col=0x9fc3e6,op=.35,speed=.03}){
   const g=new THREE.Group();
-  for(let i=0;i<n;i++){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{t:U(0),s:U(i*7.3),c:U(new THREE.Color(col)),o:U(op),m:U(new THREE.Vector2())},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec2 v;uniform float t,s,o;uniform vec3 c;uniform vec2 m;${NOISE}void main(){vec2 p=v*vec2(3.2,1.1)+vec2(t*${speed.toFixed(3)}+s,s);float f=fbm(p+fbm(p*1.7-t*.02)*.9);f=smoothstep(.36,.85,f);float e=smoothstep(0.,.25,v.x)*smoothstep(1.,.75,v.x)*smoothstep(0.,.42,v.y)*pow(1.-v.y,1.3)*1.7;gl_FragColor=vec4(c,f*e*o);}`}));
+  for(let i=0;i<n;i++){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{t:U(0),s:U(i*7.3),c:U(new THREE.Color(col)),o:U(op),m:U(new THREE.Vector2())},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec2 v;uniform float t,s,o;uniform vec3 c;uniform vec2 m;${NOISE}void main(){vec2 p=v*vec2(3.2,1.1)+vec2(t*${speed.toFixed(3)}+s,s);float f=fbm(p+fbm(p*1.7-t*.02)*.9);f=smoothstep(.36,.85,f);float e=smoothstep(0.,.25,v.x)*smoothstep(1.,.75,v.x)*smoothstep(0.,.42,v.y)*pow(max(0.,1.-v.y),1.3)*1.7;gl_FragColor=vec4(c,f*e*o);}`}));
     m.position.set((i%2?1:-1)*i*.4,h*.5+y*.0+.02,lerp(z0,z1,n>1?i/(n-1):.5));m.renderOrder=2+i;g.add(m)}
   g.tick=t=>g.children.forEach(m=>m.material.uniforms.t.value=t);return g;
 }
