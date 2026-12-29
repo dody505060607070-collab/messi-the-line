@@ -39,7 +39,8 @@ export class Post{
       vec3 film(vec3 x){x*=.72;vec3 a=x*(2.51*x+.03),b=x*(2.43*x+.59)+.14;return clamp(a/b,0.,1.);}
       void main(){vec2 u=v;vec2 c=v-.5;vec4 G[4];float w=step(cut,1.-v.y);for(int i=0;i<4;i++)G[i]=mix(gA[i],gB[i],w);
       vec4 s=vec4(0);for(int i=0;i<7;i++){float k=(float(i)/6.-.5);s+=texture2D(t,u+vel*k);}s/=7.;
-      vec2 ca=c*dot(c,c)*G[3].x;s.r=mix(s.r,texture2D(t,u+ca).r,step(.0001,G[3].x));s.b=mix(s.b,texture2D(t,u-ca).b,step(.0001,G[3].x));
+      vec2 ca=c*dot(c,c)*G[3].x;if(G[3].x>.0001){vec3 o=texture2D(t,u).rgb;s.r=max(0.,s.r+texture2D(t,u+ca).r-o.r);s.b=max(0.,s.b+texture2D(t,u-ca).b-o.b);}// shift the blurred picture, or motion leaves a green ghost
+      
       vec3 blur=texture2D(b1,u).rgb;vec3 col=mix(s.rgb,blur,smoothstep(.05,.7,s.a));
       col=mix(col,texture2D(bl,u).rgb,G[0].w);
       col*=G[0].x*G[1].rgb;float vg=1.-dot(c*vec2(1.,.9),c*vec2(1.,.9))*G[1].w;col*=clamp(vg,0.,1.);

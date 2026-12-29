@@ -51,7 +51,7 @@ addEventListener('keydown',e=>{if(e.target.closest?.('a,button'))return;if(e.key
 function aim(){if(!io.cam)return;io.ndc.set(...raw);if(act?.cut!=null&&act.off)io.ndc.y-=act.off*2;rc.setFromCamera(io.ndc,io.cam);io.ray.copy(rc.ray)}
 
 /* ---- renderer */
-let R,post,live=false,act=null,sy=0,total=1,scale=1,skip=false,lastT=0,frames=[],vel=new THREE.Vector2(),lenis,gold=0,flash=0,off=0,fr=0;
+let R,post,live=false,act=null,sy=0,total=1,scale=+Q.get('film')||1,skip=false,lastT=0,frames=[],vel=new THREE.Vector2(),lenis,gold=0,flash=0,off=0,fr=0;
 const envs={};X.env=n=>envs[n]??=makeEnv(R,SC.ENV[n]);let gt;X.grass=()=>gt??=img('grass',low?'':'-2').then(x=>{x.wrapS=x.wrapT=THREE.RepeatWrapping;x.anisotropy=8;return x});
 const cv=$('#gl');let ok=true;
 try{R=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance',stencil:false});R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;R.toneMapping=THREE.NoToneMapping;R.outputColorSpace=THREE.LinearSRGBColorSpace;R.autoClear=false;post=new Post(R,low)}catch(e){ok=false}
@@ -97,11 +97,11 @@ function tick(now){requestAnimationFrame(tick);if(!live)return;
   if(!pts.length||Math.abs(sy/total-pts[pts.length-1][0])>.0022||Math.abs(raw[0]-pts[pts.length-1][1])>.12)if(pts.length<2600)pts.push([sy/total,raw[0],0]);
   $('#rail').style.setProperty('--y',(sy/total).toFixed(4));
   gold=damp(gold,off>now?1:0,3,dt);flash=Math.max(0,flash-dt*1.4);
-  const a=A.ok?A.sc:null,b=B?.ok?B.sc:null;vel.y=damp(vel.y,calm?0:clamp(v*.35,-.05,.05),14,dt);
+  const a=A.ok?A.sc:null,b=B?.ok?B.sc:null;vel.y=damp(vel.y,calm?0:clamp(v*.0043/Math.max(dt,.004),-.05,.05),14,dt);
   if(a||b){const g=(a||b).grade;const e0=g.exp;if(flash)g.exp=e0*(1+flash*1.3);post.render(a||b,a?b:null,a&&b?w.cut:2,T%100,vel,gold);g.exp=e0}
   if(sy>$('footer').offsetTop-X.vh*.5&&X.cur!=='end'&&main===secs[secs.length-1]){X.cur='end';$$('#rail a').forEach(a=>a.classList.toggle('on',a.dataset.g==='end'));X.snd.scene('end')}
   if(sy>secs[secs.length-1].top+secs[secs.length-1].h-X.vh*.6)poster();juggle(now,dt)}
-function adapt(){const s=frames.slice().sort((a,b)=>a-b),m=s[45];frames=[];perf.push(m);if(m<8.2&&!skip){skip=true;return}const tgt=skip?18.5:18;if(m>tgt+1.5&&scale>.5){scale=Math.max(.5,scale*(m>28?.76:.87));size()}else if(m<(skip?17.2:17)&&scale<1&&++adapt.k>6){adapt.k=0;scale=Math.min(1,scale*1.08);size()}}adapt.k=0;const perf=[];
+function adapt(){if(Q.has('film')){frames=[];return}const s=frames.slice().sort((a,b)=>a-b),m=s[45];frames=[];perf.push(m);if(m<8.2&&!skip){skip=true;return}const tgt=skip?18.5:18;if(m>tgt+1.5&&scale>.5){scale=Math.max(.5,scale*(m>28?.76:.87));size()}else if(m<(skip?17.2:17)&&scale<1&&++adapt.k>6){adapt.k=0;scale=Math.min(1,scale*1.08);size()}}adapt.k=0;const perf=[];
 
 /* ---- travel: the line draws a ten, the ten opens */
 const ten=$('#ten');let going=false;
