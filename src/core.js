@@ -80,7 +80,7 @@ export function makeEnv(r,{top,mid,low,panels=[]}){
 
 const TL=new THREE.TextureLoader();
 // decoded off the main thread, handed to the card already unpacked
-export const img=async(n,big)=>{const u=`i/${n}${big}.webp`;let t;
+export const img=async(n,big)=>{const u=`i/${n}${big}.webp?v=2`;let t;
   try{const r=await fetch(u);if(!r.ok)throw 0;t=new THREE.Texture(await createImageBitmap(await r.blob(),{imageOrientation:'flipY',premultiplyAlpha:'none',colorSpaceConversion:'none'}));t.flipY=false;t.needsUpdate=true}
   catch{t=await TL.loadAsync(u)}
   t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t};
