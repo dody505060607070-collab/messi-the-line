@@ -281,7 +281,7 @@ export function lusail(X){
     const want=io.hold>.12&&p>.2&&p<.95?1:0;if(want)lift=Math.min(1,lift+dt*.72);else if(!done)lift=Math.max(0,lift-dt*.5);if(p>.74)lift=Math.min(1,lift+dt*.9);if(p<.16){lift=0;done=0;u.t.value=-1}
     if(lift>=1&&!done){done=1;X.snd.hit('roar');X.snd.hit('peak');u.t.value=0;X.flash()}
     X.snd.amt('lift',done?0:lift);X.hint(done||p<.27||p>.72?0:1,lift);if(done){u.t.value+=dt;fill=Math.min(1.1,fill+dt*.5)}else fill=Math.max(-.1,fill-dt);man.u.uFill.value=fill*.0+Math.min(fill,1.1)*(done?1:0)-(done?0:.2);
-    const k=ss(0,1,lift);cp.position.set(lerp(.78,-.003,ss(.1,.9,k)),lerp(.785,1.742,k)+Math.sin(k*3.14)*.12,lerp(-.10,-.012,k)+Math.sin(k*3.14)*.35);cp.rotation.y=(io.sx*.5+Math.sin(t*.6)*.12)*(1-k);cp.rotation.z=Math.sin(k*3.14)*-.16;cz_.u.s.value=done?(u.t.value*.32)%1.6:(t*.16)%1.6;cz_.u.l.value.set(io.sx,io.sy);
+    const k=ss(0,1,lift);cp.position.set(lerp(.78,-.003,ss(.1,.9,k)),lerp(.785,1.775,k)+Math.sin(k*3.14)*.12,lerp(-.10,-.012,k)+Math.sin(k*3.14)*.35);cp.rotation.y=(io.sx*.5+Math.sin(t*.6)*.12)*(1-k);cp.rotation.z=Math.sin(k*3.14)*-.16;cz_.u.s.value=done?(u.t.value*.32)%1.6:(t*.16)%1.6;cz_.u.l.value.set(io.sx,io.sy);
     const c=1-k;K.position.set(lerp(.7,0,k)+io.sx*.45,lerp(1.05,1.25,k)+io.sy*.15-out*.2,lerp(lerp(6.2,6.0,e),5.1,k)*f);K.lookAt(0,lerp(1.02,1.20,k)+out*2.2,0);o.focus=K.position.z;
     bu.t.value=t;bu.k.value=X.h;bu.l.value=damp(bu.l.value,done?1:lift*.6,3,dt);o._w=Math.max(0,(o._w||0)-dt*.2);bu.w.value+=dt*1.6;if(!o._w)bu.w.value=done?bu.w.value:-9;
     u.wx.value+=io.vx*2.2;u.wx.value=damp(u.wx.value,0,.6,dt);io.plane2(0,u.mp.value);o.grade.bloom=.24+.08*k;man.tick(dt,t);mi.tick(t);io.plane(0,mp);gr.tick(t,mp);th.u.head.value=ss(.2,.45,p);th.tick(dt,t,io,.1)};return o}

@@ -16,7 +16,7 @@ export const KIT={ // a,b shirt, shorts, socks, number, stripe width (0 = plain)
   sta:['#8fa0b3','#8fa0b3','#76869a','#8fa0b3','#5f6f84',0]};
 let ten;const tenTex=()=>ten??=textTex((g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font=`900 ${h*.92}px "Anybody"`;g.fontStretch='semi-condensed';g.textAlign='center';g.textBaseline='middle';g.save();g.translate(w/2,h*.53);const m=g.measureText('10').width;g.scale(w*.92/m,1);g.fillText('10',0,0);g.restore()},512,512);
 const NB=40;
-const PPM={'p-sky':[806,1509],'p-lift':[714,1513],'p-bar':[879,1514],'p-navy':[879,1514],'p-bow':[900,1514]}; // pixels per metre, and where the boots end
+const PPM={'p-sky':[829,1512],'p-lift':[710,1509],'p-bar':[882,1513],'p-navy':[882,1513],'p-bow':[884,1514]}; // pixels per metre, and where the boots end
 // his statue. cloth and skin by default; liquid gold wherever `touch` has been
 export class Man{
   static async load(name,o={}){const[g,p,...T]=await Promise.all([load(name+(o.full?'':'.s')),o.touch?load(name+'.p'):null,...(o.photo||[]).map(n=>n&&img(n,o.big??''))]);const m=new Man(g,p,o);if(T.length)m.wear(o.photo[0],T,o);return m}
